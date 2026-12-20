@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Build output and signing keys are never committed.
+*.apk
+*.aab
+*.jks
+*.keystore
+!debug.keystore
+/keystore.properties

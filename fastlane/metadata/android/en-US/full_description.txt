@@ -1,0 +1,29 @@
+Swipe inwards from an edge of the screen to go home. Go back with a swipe from the left. Open the recent apps by swiping up and pausing. All of it with a fluid shape that grows out of the edge and follows your finger.
+
+EdgeFlow is inspired by Fluid Navigation Gestures, the classic gesture app, and follows its features and base. It was never open source and had not been updated for years, so this app follows how it behaves and leaves out what phones no longer need.
+
+<b>How it works</b>
+
+- Each edge of the screen, bottom, left, right and top, is one trigger. A trigger covers a part of its edge and is split into up to four zones.
+- Swiping inwards from a zone runs its quick action. Swiping a long way inwards and pausing runs its hold action.
+- Sliding along the edge runs two more actions.
+- A tap that stays at the edge goes through to the app below, so nothing at the very edge of the screen is lost.
+- The gestures pause on the lock screen, in full-screen apps, while the keyboard is open, and in the apps you pick.
+- Add the EdgeFlow tile to Quick Settings to turn the gestures off and on again.
+
+<b>The actions</b>
+
+Home, Back, Recent apps, Previous app, Quick switch, Notifications, Quick settings, Power menu, Screenshot, Lock screen, Split screen, Keyboard picker, Volume panel, Auto-rotate, Open app, Assistant, Voice assistant, Voice search and Toggle gestures.
+
+<b>Make it yours</b>
+
+- Four shapes: Fluid, Teardrop, Bubble and Icon, or none.
+- Shape colour, icon colour, outline and size.
+- A sound, and a light or strong vibration.
+- Try the shape inside the app before you leave it.
+
+<b>Privacy</b>
+
+Only the accessibility service is needed. It performs the actions and notes which app is in the foreground for the pause rules, and reads nothing on the screen. There is no other permission to grant and the app has no internet access.
+
+Free and open source, under the GNU General Public License v3.0 or later. Source code: https://github.com/cryptbrn/edge-flow

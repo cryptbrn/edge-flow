@@ -1,0 +1,1 @@
+First release. Swipe inwards from an edge of the screen to run its quick action, swipe far and pause for its hold action, or slide along the edge. Each edge is split into up to four zones, with a fluid shape that follows your finger.

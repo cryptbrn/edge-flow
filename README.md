@@ -1,0 +1,151 @@
+# EdgeFlow
+
+Swipe gestures for any Android phone: swipe inwards from an edge of the screen to go home, go
+back, open the recent apps and more, with a fluid shape that follows your finger.
+
+The original Fluid Navigation Gestures has not been maintained for years and was never open
+source. This app is a rewrite in Kotlin that follows how the original behaves: the gestures, the
+shape, the springs and the default triggers, built for current Android with none of the old
+workarounds.
+
+## How it works
+
+- Each edge of the screen, bottom, left, right and top, is one trigger. A trigger covers a part
+  of its edge and is split into up to four zones.
+- Swiping inwards from a zone runs its quick action. Swiping a long way inwards and pausing runs
+  its hold action.
+- Sliding along the edge, up and down on the sides or left and right on the top and bottom,
+  runs two more actions.
+- A tap that stays at the edge goes through to the app below, so nothing at the very edge is lost.
+- The gestures pause on the lock screen, in full-screen apps, while the keyboard is open, and in
+  the apps you pick.
+- The same switch is in the app and in Quick Settings: add the **EdgeFlow** tile once to
+  turn the gestures off and on again.
+
+Out of the box: the bottom edge has **Back**, **Home** (hold for **Recent apps**) and
+**Notifications**; the left and right edges have **Back** (hold for **Previous app**).
+
+## Permissions
+
+Only the accessibility service. It performs the actions and listens for which app is in the
+foreground, for the pause rules, and reads nothing on the screen. The shapes are accessibility
+overlays, so "draw over other apps" is not needed. The app has no internet permission.
+
+## Screenshots
+
+| The gestures | A trigger | Try the shape |
+| --- | --- | --- |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The Gestures tab: the service is on, the master switch is on and the four edges are listed with their actions" width="250"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The bottom edge with its three zones, one selected, and the sliders for the zone" width="250"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="The Look & feel tab with the shape being tried out" width="250"> |
+
+## Install
+
+Download the APK from the **Releases** page of the repository and install it on the phone, either
+by opening the file on the phone or from a computer:
+
+```bash
+adb install app-release.apk
+```
+
+## One-time setup
+
+Android only lets you switch an accessibility service on in the settings:
+
+1. Open **Settings > Accessibility > Installed apps** and tap **EdgeFlow**.
+   The Gestures tab of the app has a button that opens this page.
+2. Switch **Use EdgeFlow** on and accept.
+
+The gestures work from then on, also after a restart.
+
+## Build
+
+Requires JDK 17 and an Android SDK; `local.properties` points at the SDK.
+
+```bash
+./gradlew assembleDebug
+```
+
+The debug build lands in `app/build/outputs/apk/debug/`. It is signed with the debug key and is
+fine for your own phone.
+
+### Build a release
+
+Release builds are signed with your own key, so keep that key: an update of the app has to be
+signed with the same one.
+
+1. Create a key (once):
+
+   ```bash
+   keytool -genkey -v -keystore release.jks -alias edgeflow -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Create `keystore.properties` next to `gradle.properties`:
+
+   ```properties
+   storeFile=release.jks
+   storePassword=the store password
+   keyAlias=edgeflow
+   keyPassword=the key password
+   ```
+
+3. Build:
+
+   ```bash
+   ./gradlew assembleRelease
+   ```
+
+The signed APK lands in `app/build/outputs/apk/release/app-release.apk`. Without
+`keystore.properties` the build still works but leaves the APK unsigned. The key and the
+properties file are ignored by git.
+
+## Tests
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Thirty-six tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+selected, when the hold action is armed, what lifts the finger runs), where the zones go on every
+edge, when the gestures pause, and that the zones survive being stored and read back.
+
+## What is different from the original
+
+- **Gone:** hiding the navigation bar (phones have gesture navigation now), the actions that
+  needed root (Menu, Key code, Kill app, Next app), the Pro purchase, the Tasker plugin, and the
+  workarounds for Android 8 and 9. Everything is free and nothing calls home.
+- **New:** a tap at the edge goes through to the app below; no "draw over other apps" permission;
+  the shape can be tried out inside the app; auto-rotate, screenshot and lock screen work without
+  root on Android 9 and up.
+
+## License
+
+GNU General Public License v3.0 or later. The full text is in [LICENSE](LICENSE).
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+Fluid Navigation Gestures was made by Francisco Barroso. This is an independent implementation
+of how it behaves; it contains none of its code or assets.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `app/src/main/java/id/my/cryptbrn/edgeflow/core/GestureEngine.kt` | The rules of one swipe: when a zone is selected, when the hold action is armed |
+| `.../core/TriggerOverlay.kt` | The strip along an edge that turns touches into gestures |
+| `.../core/FeedbackView.kt`, `GestureDriver.kt`, `Spring.kt` | The shape, and what a gesture makes of it |
+| `.../core/GestureService.kt`, `OverlayController.kt` | The accessibility service and its windows |
+| `.../core/ActionExecutor.kt` | Runs an action |
+| `.../core/TriggerConfig.kt`, `Zones.kt`, `ConfigStore.kt`, `PauseRules.kt` | What a trigger is, where its zone goes, what is stored, when to pause |
+| `.../core/ToggleTile.kt` | The Quick Settings tile |
+| `.../ui/EdgeFlowApp.kt`, `TriggerScreen.kt`, `Pickers.kt`, `AppsTab.kt`, `LookTab.kt`, `AboutScreen.kt`, `Widgets.kt`, `Theme.kt` | The screens |
+| `app/src/test/.../core/*Test.kt` | Tests for the rules |
+| `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/accessibility_service.xml` | The service declaration and what it may see |
+
+The package is `id.my.cryptbrn`, the reverse of cryptbrn.my.id, with `edgeflow` for this app.
+Inside it, `core` holds everything that works without a screen and `ui` holds the screens; `core`
+never depends on `ui`.

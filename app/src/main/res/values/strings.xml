@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EdgeFlow</string>
+
+    <string name="service_label">EdgeFlow</string>
+    <string name="accessibility_summary">Swipe gestures from the edges of the screen</string>
+    <string name="accessibility_description">Lets you swipe from the edges of the screen to go home, go back, open the recent apps and more. It only notes which app is in the foreground, for the per-app pause rules, and reads nothing on the screen.</string>
+
+    <string name="tile_label">EdgeFlow</string>
+    <string name="tile_state_on">Gestures are on</string>
+    <string name="tile_state_off">Gestures are off</string>
+
+    <string name="service_running_off">The gesture service is off, so nothing listens to the edges yet.</string>
+    <string name="action_with_app">%1$s: %2$s</string>
+    <string name="zone_summary_hold">%1$s (hold: %2$s)</string>
+    <string name="edge_bottom">Bottom edge</string>
+    <string name="edge_left">Left edge</string>
+    <string name="edge_right">Right edge</string>
+    <string name="edge_top">Top edge</string>
+    <string name="swipe_up">Swipe up</string>
+    <string name="swipe_down">Swipe down</string>
+    <string name="swipe_left">Swipe left</string>
+    <string name="swipe_right">Swipe right</string>
+    <string name="tab_gestures">Gestures</string>
+    <string name="tab_apps">Apps</string>
+    <string name="tab_look">Look &amp; feel</string>
+    <string name="back">Back</string>
+    <string name="ok">OK</string>
+
+    <string name="service_title">Turn on the gesture service</string>
+    <string name="service_body">Android switches accessibility services on itself. Open the accessibility settings, choose EdgeFlow and switch it on. Nothing else is needed: the app has no other permission to grant.</string>
+    <string name="service_action">Open accessibility settings</string>
+        <string name="master_title">Gestures</string>
+    <string name="master_hint_on">Swipe inwards from the edges below to run their actions. The Quick Settings tile switches them off and on again.</string>
+    <string name="master_hint_off">Turn on to use the gestures.</string>
+    <string name="edges_title">Edges</string>
+    <string name="edges_intro">Each edge of the screen is one trigger. Tap an edge to change its gestures.</string>
+    <string name="edge_no_actions">No actions set yet</string>
+    <string name="edge_paused">Off</string>
+    <string name="edge_zones">Zone %1$d of %2$d</string>
+    <string name="hold_duration_title">Swipe &amp; hold duration</string>
+    <string name="hold_duration_intro">How long the finger has to pause at the end of a long swipe before the hold action takes over.</string>
+    <string name="millis">%1$d ms</string>
+
+    <string name="gestures_section">Gestures</string>
+    <string name="zones_title">Swipe zones</string>
+    <string name="zones_intro">The edge is split into this many zones. Swiping inwards from a zone runs its actions.</string>
+    <string name="zones_count">Zone %1$d</string>
+    <string name="quick_title">Quick swipe</string>
+    <string name="quick_summary">Swipe inwards and lift the finger.</string>
+    <string name="hold_title">Swipe &amp; hold</string>
+    <string name="hold_summary">Swipe a long way inwards and pause.</string>
+    <string name="along_section">Swipes along the edge</string>
+    <string name="along_intro">Start at the edge and slide along it, without leaving it.</string>
+    <string name="along_summary_up">Slide up along the edge.</string>
+    <string name="along_summary_down">Slide down along the edge.</string>
+    <string name="along_summary_left">Slide left along the edge.</string>
+    <string name="along_summary_right">Slide right along the edge.</string>
+    <string name="instant_title">Run without lifting</string>
+    <string name="instant_primary">Quick swipe runs at once</string>
+    <string name="instant_primary_summary">The action runs the moment the swipe is recognised. The hold action of that zone stops working.</string>
+    <string name="instant_secondary">Hold action runs at once</string>
+    <string name="instant_secondary_summary">The action runs as soon as the hold is recognised, without waiting for the finger.</string>
+    <string name="zone_section">Trigger zone</string>
+    <string name="location_title">Location</string>
+    <string name="location_vertical">Top to bottom</string>
+    <string name="location_horizontal">Left to right</string>
+    <string name="length_title">Length</string>
+    <string name="length_intro">How much of the edge the zone covers.</string>
+    <string name="percent_of_edge">%1$d %% of the edge</string>
+    <string name="thickness_title">Depth</string>
+    <string name="thickness_intro">How far from the edge a swipe may start. Keep it small, so it takes as little as possible from the app below.</string>
+    <string name="dp_value">%1$d dp</string>
+    <string name="visibility_title">Show the zone</string>
+    <string name="visibility_intro">Draws a faint line where the zone is. Zero hides it.</string>
+    <string name="percent_value">%1$d %%</string>
+
+    <string name="picker_title">Choose an action</string>
+    <string name="app_picker_title">Choose an app</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps_found">No app matches.</string>
+    <string name="group_navigation">Navigation</string>
+    <string name="group_system">System</string>
+    <string name="group_apps">Apps &amp; search</string>
+
+    <string name="action_none">No action</string>
+    <string name="action_none_desc">Nothing happens.</string>
+    <string name="action_home">Home</string>
+    <string name="action_home_desc">Go to the home screen.</string>
+    <string name="action_back">Back</string>
+    <string name="action_back_desc">Go back one screen.</string>
+    <string name="action_recents">Recent apps</string>
+    <string name="action_recents_desc">Open the overview of recent apps.</string>
+    <string name="action_previous_app">Previous app</string>
+    <string name="action_previous_app_desc">Return to the app you used before this one.</string>
+    <string name="action_quick_switch">Quick switch</string>
+    <string name="action_quick_switch_desc">Switch to the previous app through the overview.</string>
+    <string name="action_notifications">Notifications</string>
+    <string name="action_notifications_desc">Pull down the notifications.</string>
+    <string name="action_quick_settings">Quick settings</string>
+    <string name="action_quick_settings_desc">Pull down the Quick Settings.</string>
+    <string name="action_power_dialog">Power menu</string>
+    <string name="action_power_dialog_desc">Show the menu with Power off and Restart.</string>
+    <string name="action_screenshot">Screenshot</string>
+    <string name="action_screenshot_desc">Take a screenshot.</string>
+    <string name="action_lock_screen">Lock screen</string>
+    <string name="action_lock_screen_desc">Turn the screen off and lock the phone.</string>
+    <string name="action_split_screen">Split screen</string>
+    <string name="action_split_screen_desc">Put the current app in split screen.</string>
+    <string name="action_keyboard_picker">Keyboard picker</string>
+    <string name="action_keyboard_picker_desc">Show the list of keyboards.</string>
+    <string name="action_volume_panel">Volume panel</string>
+    <string name="action_volume_panel_desc">Show the volume slider.</string>
+    <string name="action_rotation_lock">Auto-rotate</string>
+    <string name="action_rotation_lock_desc">Turn auto-rotate on or off.</string>
+    <string name="action_open_app">Open app</string>
+    <string name="action_open_app_desc">Open the app you pick.</string>
+    <string name="action_assistant">Assistant</string>
+    <string name="action_assistant_desc">Open the assistant.</string>
+    <string name="action_voice_assistant">Voice assistant</string>
+    <string name="action_voice_assistant_desc">Talk to the assistant.</string>
+    <string name="action_voice_search">Voice search</string>
+    <string name="action_voice_search_desc">Start a voice search.</string>
+    <string name="action_toggle_gestures">Toggle gestures</string>
+    <string name="action_toggle_gestures_desc">Switch these gestures off until you switch them on again.</string>
+
+    <string name="pause_section">Pause</string>
+    <string name="pause_lock_screen">On the lock screen</string>
+    <string name="pause_lock_screen_summary">The gestures stay off until the phone is unlocked.</string>
+    <string name="pause_immersive">In full-screen apps</string>
+    <string name="pause_immersive_summary">For apps that hide the bars, such as games and video players.</string>
+    <string name="pause_keyboard">While the keyboard is open</string>
+    <string name="per_app_section">Per app</string>
+    <string name="per_app_intro">Choose where the gestures pause, then tick the apps it applies to.</string>
+    <string name="app_rule_everywhere">Everywhere</string>
+    <string name="app_rule_pause_in_list">Pause in ticked apps</string>
+    <string name="app_rule_only_in_list">Only in ticked apps</string>
+    <string name="apps_empty_list">Tick the apps below.</string>
+
+    <string name="animation_title">Animation</string>
+    <string name="animation_intro">What a swipe draws.</string>
+    <string name="animation_fluid">Fluid</string>
+    <string name="animation_teardrop">Teardrop</string>
+    <string name="animation_bubble">Bubble</string>
+    <string name="animation_icon">Icon</string>
+    <string name="animation_none">None</string>
+    <string name="colors_title">Colours</string>
+    <string name="primary_color_title">Shape colour</string>
+    <string name="accent_color_title">Icon colour</string>
+    <string name="outline_title">Show outline</string>
+    <string name="outline_summary">A thin line of the icon colour around the shape.</string>
+    <string name="color_custom">Custom colour</string>
+    <string name="color_red">Red</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="size_title">Size</string>
+    <string name="feedback_title">Feedback</string>
+    <string name="sound_title">Sound</string>
+    <string name="sound_summary">A soft pop when an action runs.</string>
+    <string name="vibration_title">Vibration</string>
+    <string name="vibration_off">Off</string>
+    <string name="vibration_haptic">Light, following the system setting</string>
+    <string name="vibration_strong">Strong</string>
+    <string name="try_title">Try it</string>
+    <string name="try_hint">Swipe up from the bottom of this box. Swipe far and pause to see the hold action.</string>
+
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_tagline">Swipe gestures for any Android phone.</string>
+    <string name="about_how_title">How it works</string>
+    <string name="about_how_1">Swipe inwards from an edge of the screen to run the quick action of that zone.</string>
+    <string name="about_how_2">Swipe inwards a long way and pause there to run the hold action instead.</string>
+    <string name="about_how_3">A tap that stays at the edge goes through to the app below.</string>
+    <string name="about_how_4">Add the EdgeFlow tile to Quick Settings to switch the gestures off and on.</string>
+    <string name="about_permission_title">Service</string>
+    <string name="about_permission_ok">On. The gestures work.</string>
+    <string name="about_permission_missing">Off. The Gestures tab shows how to turn it on.</string>
+    <string name="about_open_settings">Open system accessibility settings</string>
+    <string name="about_developer_title">Developer</string>
+    <string name="about_developer_name">Made by %1$s</string>
+    <string name="developer_name" translatable="false">Cryptbrn</string>
+    <string name="developer_website" translatable="false">https://cryptbrn.my.id</string>
+    <string name="developer_website_label" translatable="false">cryptbrn.my.id</string>
+    <string name="about_source_title">Source code</string>
+    <string name="source_url" translatable="false">https://github.com/cryptbrn/edge-flow</string>
+    <string name="source_url_label" translatable="false">github.com/cryptbrn/edge-flow</string>
+    <string name="about_credit_title">Based on</string>
+    <string name="about_credit_text">A rewrite of Fluid Navigation Gestures by Francisco Barroso, written from how the original app behaves.</string>
+    <string name="original_url" translatable="false">https://play.google.com/store/apps/details?id=com.fb.fluid</string>
+    <string name="original_url_label" translatable="false">Fluid Navigation Gestures on Google Play</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license_name">GNU General Public License v3.0 or later</string>
+    <string name="license_url" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>
+    <string name="license_url_label" translatable="false">gnu.org/licenses/gpl-3.0</string>
+
+    <string name="toast_gestures_on">Gestures on</string>
+    <string name="toast_gestures_off">Gestures off</string>
+    <string name="toast_action_failed">Could not run %1$s</string>
+    <string name="toast_app_missing">The app is no longer installed</string>
+    <string name="toast_no_app_for_action">No app can handle this action</string>
+    <string name="toast_allow_system_settings">Allow changing system settings first</string>
+    <string name="toast_rotation_locked">Auto-rotate off</string>
+    <string name="toast_rotation_unlocked">Auto-rotate on</string>
+
+    <plurals name="zones_count">
+        <item quantity="one">%d zone</item>
+        <item quantity="other">%d zones</item>
+    </plurals>
+</resources>
