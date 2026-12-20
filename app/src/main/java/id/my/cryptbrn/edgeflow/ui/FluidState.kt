@@ -9,16 +9,17 @@ import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import id.my.cryptbrn.edgeflow.core.AppList
-import id.my.cryptbrn.edgeflow.core.AppSettings
-import id.my.cryptbrn.edgeflow.core.ConfigStore
-import id.my.cryptbrn.edgeflow.core.Edge
-import id.my.cryptbrn.edgeflow.core.InstalledApp
-import id.my.cryptbrn.edgeflow.core.ServiceStatus
-import id.my.cryptbrn.edgeflow.core.TriggerConfig
+import id.my.cryptbrn.edgeflow.core.apps.AppList
+import id.my.cryptbrn.edgeflow.core.config.ConfigStore
+import id.my.cryptbrn.edgeflow.core.model.AppSettings
+import id.my.cryptbrn.edgeflow.core.model.Edge
+import id.my.cryptbrn.edgeflow.core.model.InstalledApp
+import id.my.cryptbrn.edgeflow.core.model.TriggerConfig
+import id.my.cryptbrn.edgeflow.core.service.ServiceStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -26,8 +27,11 @@ class FluidState(context: Context) {
     private val appContext = context.applicationContext
     private val store = ConfigStore(appContext)
     private val appList = AppList(appContext)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
-    private val refreshSoon = Runnable { refresh() }
+    private val refreshSoon = Runnable {
+        refresh()
+    }
     private val observer = object : ContentObserver(handler) {
         override fun onChange(selfChange: Boolean) {
             refreshLater()
@@ -43,6 +47,7 @@ class FluidState(context: Context) {
         private set
     var settings by mutableStateOf(AppSettings())
         private set
+
     var serviceEnabled by mutableStateOf(false)
         private set
     var apps by mutableStateOf<List<InstalledApp>>(emptyList())
@@ -70,16 +75,23 @@ class FluidState(context: Context) {
         appContext.contentResolver.unregisterContentObserver(observer)
         store.removeListener(prefsListener)
         handler.removeCallbacks(refreshSoon)
-        appsJob?.cancel()
-        appsJob = null
+        val job = appsJob
+        if (job != null) {
+            job.cancel()
+            appsJob = null
+        }
     }
 
-    fun loadApps(scope: CoroutineScope? = null) {
-        val owner = scope ?: CoroutineScope(Dispatchers.Main.immediate)
-        appsJob?.cancel()
+    fun loadApps() {
+        val job = appsJob
+        if (job != null) {
+            job.cancel()
+        }
         appsLoading = true
-        appsJob = owner.launch {
-            val loaded = withContext(Dispatchers.IO) { appList.launchable() }
+        appsJob = scope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                appList.launchable()
+            }
             apps = loaded
             appsLoading = false
         }
@@ -112,10 +124,11 @@ class FluidState(context: Context) {
 
     private fun refreshLater() {
         handler.removeCallbacks(refreshSoon)
-        handler.postDelayed(refreshSoon, 150)
+        handler.postDelayed(refreshSoon, REFRESH_DELAY_MS)
     }
 
     companion object {
         const val ENABLED_SERVICES = "enabled_accessibility_services"
+        private const val REFRESH_DELAY_MS = 150L
     }
 }

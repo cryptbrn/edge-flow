@@ -103,9 +103,10 @@ properties file are ignored by git.
 ./gradlew testDebugUnitTest
 ```
 
-Thirty-six tests pin down the parts that must not drift: the rules of a swipe (when a zone is
-selected, when the hold action is armed, what lifts the finger runs), where the zones go on every
-edge, when the gestures pause, and that the zones survive being stored and read back.
+Forty-one tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+selected, when the hold action is armed, what lifting the finger runs), where the zones go on
+every edge, when the gestures pause, and that a trigger and its zones survive being stored and
+read back.
 
 ## What is different from the original
 
@@ -135,17 +136,19 @@ of how it behaves; it contains none of its code or assets.
 
 | Path | Purpose |
 | --- | --- |
-| `app/src/main/java/id/my/cryptbrn/edgeflow/core/GestureEngine.kt` | The rules of one swipe: when a zone is selected, when the hold action is armed |
-| `.../core/TriggerOverlay.kt` | The strip along an edge that turns touches into gestures |
-| `.../core/FeedbackView.kt`, `GestureDriver.kt`, `Spring.kt` | The shape, and what a gesture makes of it |
-| `.../core/GestureService.kt`, `OverlayController.kt` | The accessibility service and its windows |
-| `.../core/ActionExecutor.kt` | Runs an action |
-| `.../core/TriggerConfig.kt`, `Zones.kt`, `ConfigStore.kt`, `PauseRules.kt` | What a trigger is, where its zone goes, what is stored, when to pause |
-| `.../core/ToggleTile.kt` | The Quick Settings tile |
-| `.../ui/EdgeFlowApp.kt`, `TriggerScreen.kt`, `Pickers.kt`, `AppsTab.kt`, `LookTab.kt`, `AboutScreen.kt`, `Widgets.kt`, `Theme.kt` | The screens |
-| `app/src/test/.../core/*Test.kt` | Tests for the rules |
+| `app/src/main/java/id/my/cryptbrn/edgeflow/core/model/` | What a trigger is: `Action`, `Trigger`, `AppSettings`, `InstalledApp`. Nothing here depends on the rest of the app |
+| `.../core/config/` | `ConfigStore` keeps it all in shared preferences, with `SegmentCodec` and the `Defaults` of a fresh install |
+| `.../core/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `Geometry` holds the rectangles and screen facts they speak of |
+| `.../core/rules/` | `PauseRules`: when the gestures pause |
+| `.../core/apps/`, `.../core/actions/` | Listing the apps on the home screen; running an action |
+| `.../core/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `FeedbackView` with `GestureDriver` and `Spring` draws the shape, `ScreenProbe` measures the screen, `TapReplay` hands a lost touch to the app below, `ActionIcons` and `GestureTone` do the icon and the sound |
+| `.../core/service/` | `GestureService` (the accessibility service), `ToggleTile`, `ServiceStatus` |
+| `.../ui/` | The screens: `EdgeFlowApp` holds the navigation, then one file per tab and page, `TryBox` is where the shape can be tried out, `Common` for the shared pieces, `Theme`, `FluidState` |
+| `app/src/test/.../core/` | Tests for the rules, in the same packages as the code they cover |
 | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/accessibility_service.xml` | The service declaration and what it may see |
 
 The package is `id.my.cryptbrn`, the reverse of cryptbrn.my.id, with `edgeflow` for this app.
 Inside it, `core` holds everything that works without a screen and `ui` holds the screens; `core`
-never depends on `ui`.
+never depends on `ui`. Inside `core` the packages only lean on the ones listed above them, so
+`model` is at the bottom and `service` at the top. The overlays do not know the service class:
+they read what they need through the small `OverlayHost` interface, which the service implements.

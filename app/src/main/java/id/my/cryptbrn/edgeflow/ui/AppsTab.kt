@@ -1,6 +1,5 @@
 package id.my.cryptbrn.edgeflow.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,26 +33,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.my.cryptbrn.edgeflow.R
-import id.my.cryptbrn.edgeflow.core.AppRuleMode
-import id.my.cryptbrn.edgeflow.core.InstalledApp
+import id.my.cryptbrn.edgeflow.core.model.AppRuleMode
+import id.my.cryptbrn.edgeflow.core.model.InstalledApp
 
 @Composable
 fun AppsTab(state: FluidState) {
     val settings = state.settings
     var query by rememberSaveable { mutableStateOf("") }
     val listing = settings.appRuleMode != AppRuleMode.Everywhere
-    val apps = state.apps
-    val filtered = remember(apps, query) {
-        val needle = query.trim()
-        val found = ArrayList<InstalledApp>()
-        for (app in apps) {
-            if (needle.isEmpty() || app.label.contains(needle, ignoreCase = true)
-                || app.packageName.contains(needle, ignoreCase = true)
-            ) {
-                found.add(app)
-            }
-        }
-        found
+    val filtered = remember(state.apps, query) {
+        matchingApps(state.apps, query)
     }
 
     LazyColumn(
@@ -68,7 +57,11 @@ fun AppsTab(state: FluidState) {
                 title = R.string.pause_lock_screen,
                 summary = R.string.pause_lock_screen_summary,
                 checked = settings.pauseOnLockScreen,
-                onCheckedChange = { on -> state.updateSettings { it.copy(pauseOnLockScreen = on) } },
+                onCheckedChange = { on ->
+                    state.updateSettings { current ->
+                        current.copy(pauseOnLockScreen = on)
+                    }
+                },
             )
         }
         item {
@@ -76,7 +69,11 @@ fun AppsTab(state: FluidState) {
                 title = R.string.pause_immersive,
                 summary = R.string.pause_immersive_summary,
                 checked = settings.pauseInImmersiveMode,
-                onCheckedChange = { on -> state.updateSettings { it.copy(pauseInImmersiveMode = on) } },
+                onCheckedChange = { on ->
+                    state.updateSettings { current ->
+                        current.copy(pauseInImmersiveMode = on)
+                    }
+                },
             )
         }
         item {
@@ -84,40 +81,25 @@ fun AppsTab(state: FluidState) {
                 title = R.string.pause_keyboard,
                 summary = null,
                 checked = settings.pauseWithKeyboard,
-                onCheckedChange = { on -> state.updateSettings { it.copy(pauseWithKeyboard = on) } },
+                onCheckedChange = { on ->
+                    state.updateSettings { current ->
+                        current.copy(pauseWithKeyboard = on)
+                    }
+                },
             )
         }
         item {
             SectionTitle(R.string.per_app_section)
             SectionIntro(R.string.per_app_intro)
-            val modes = AppRuleMode.entries
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                for ((index, mode) in modes.withIndex()) {
-                    SegmentedButton(
-                        selected = settings.appRuleMode == mode,
-                        onClick = { state.updateSettings { it.copy(appRuleMode = mode) } },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                        label = {
-                            Text(
-                                stringResource(mode.label),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                            )
-                        },
-                    )
-                }
-            }
+            RuleModeButtons(state, settings.appRuleMode)
         }
         if (listing) {
             item {
                 OutlinedTextField(
                     value = query,
-                    onValueChange = { query = it },
+                    onValueChange = { typed ->
+                        query = typed
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
@@ -140,42 +122,78 @@ fun AppsTab(state: FluidState) {
                     )
                 }
             }
-            items(filtered, key = { it.packageName }) { app ->
-                val ticked = app.packageName in settings.listedApps
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .toggleable(
-                            value = ticked,
-                            role = Role.Checkbox,
-                            onValueChange = { on ->
-                                state.updateSettings { current ->
-                                    val next = current.listedApps.toMutableSet()
-                                    if (on) {
-                                        next.add(app.packageName)
-                                    } else {
-                                        next.remove(app.packageName)
-                                    }
-                                    current.copy(listedApps = next)
-                                }
-                            },
-                        )
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AppIcon(app)
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            app.label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Checkbox(checked = ticked, onCheckedChange = null)
-                }
+            items(filtered, key = { app ->
+                app.packageName
+            }) { app ->
+                AppRow(state, app, ticked = app.packageName in settings.listedApps)
             }
         }
+    }
+}
+
+@Composable
+private fun RuleModeButtons(state: FluidState, selected: AppRuleMode) {
+    val modes = AppRuleMode.entries
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+    ) {
+        for ((index, mode) in modes.withIndex()) {
+            SegmentedButton(
+                selected = selected == mode,
+                onClick = {
+                    state.updateSettings { current ->
+                        current.copy(appRuleMode = mode)
+                    }
+                },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                label = {
+                    Text(
+                        stringResource(mode.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppRow(state: FluidState, app: InstalledApp, ticked: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = ticked,
+                role = Role.Checkbox,
+                onValueChange = { on ->
+                    state.updateSettings { current ->
+                        val next = current.listedApps.toMutableSet()
+                        if (on) {
+                            next.add(app.packageName)
+                        } else {
+                            next.remove(app.packageName)
+                        }
+                        current.copy(listedApps = next)
+                    }
+                },
+            )
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(app)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                app.label,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Checkbox(checked = ticked, onCheckedChange = null)
     }
 }

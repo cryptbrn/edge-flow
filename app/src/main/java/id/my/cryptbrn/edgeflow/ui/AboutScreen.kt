@@ -45,7 +45,6 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import id.my.cryptbrn.edgeflow.R
-import id.my.cryptbrn.edgeflow.core.ServiceStatus
 
 private data class Version(val name: String, val code: Int)
 
@@ -204,7 +203,9 @@ private fun TextLink(url: String, label: String) {
                         }
                     },
                 )
-            ) { append(label) }
+            ) {
+                append(label)
+            }
         }
     }
     Text(link, style = MaterialTheme.typography.bodyLarge)
