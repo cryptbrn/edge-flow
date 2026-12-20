@@ -34,6 +34,7 @@ internal class GestureEngine(
     hasHoldAction: Boolean,
     private val instantPrimary: Boolean,
     private val instantSecondary: Boolean,
+    private val snapToZones: Boolean,
 ) {
     var hasHoldAction = hasHoldAction
 
@@ -57,6 +58,7 @@ internal class GestureEngine(
     private var holdStartMs = NO_TIME
     private var moved = false
     private var lastDepthDp = 0f
+    private var lastAlongDp = 0f
 
     fun isTracking(): Boolean {
         return phase != Phase.Idle
@@ -77,10 +79,12 @@ internal class GestureEngine(
         held = false
         slot = -1
         lastDepthDp = 0f
+        lastAlongDp = 0f
     }
 
     fun move(depthDp: Float, alongDp: Float, slotUnderFinger: Int, slotCenterDp: Float, timeMs: Long): List<GestureEvent> {
         lastDepthDp = depthDp
+        lastAlongDp = alongDp
         val out = ArrayList<GestureEvent>(2)
         if (abs(depthDp) > slopDp || abs(alongDp) > slopDp) {
             moved = true
@@ -132,7 +136,7 @@ internal class GestureEngine(
             }
         }
         var shownAlong = alongDp
-        if (along) {
+        if (along && snapToZones) {
             shownAlong = slotCenterDp
         }
         out.add(GestureEvent.Progress(depthDp, shownAlong))
@@ -173,7 +177,16 @@ internal class GestureEngine(
         return out
     }
 
-    fun up(timeMs: Long): List<GestureEvent> {
+    fun lift(depthDp: Float, alongDp: Float, slotUnderFinger: Int, slotCenterDp: Float, timeMs: Long): List<GestureEvent> {
+        val out = ArrayList<GestureEvent>(3)
+        if (depthDp != lastDepthDp || alongDp != lastAlongDp) {
+            out.addAll(move(depthDp, alongDp, slotUnderFinger, slotCenterDp, timeMs))
+        }
+        out.addAll(up(timeMs))
+        return out
+    }
+
+    private fun up(timeMs: Long): List<GestureEvent> {
         val was = phase
         if (was == Phase.Idle) {
             return emptyList()

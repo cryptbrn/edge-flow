@@ -73,6 +73,18 @@ class ZonesTest {
     }
 
     @Test
+    fun theZonesStayOutOfTheAreasAndroidKeepsForItsOwnGestures() {
+        val gestures = screen.copy(insetBottom = 0, systemGestureTop = 160, systemGestureBottom = 84)
+        val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), gestures)
+        assertEquals(2400 - 84, bottom.bottom)
+        val top = Zones.zoneRect(Edge.Top, TriggerConfig(edge = Edge.Top), gestures)
+        assertEquals(160, top.top)
+
+        val barred = gestures.copy(insetBottom = 126)
+        assertEquals(2400 - 126, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), barred).bottom)
+    }
+
+    @Test
     fun theKeyboardLiftsTheBottomZoneAndShortensTheSideZones() {
         val withKeyboard = screen.copy(keyboardTop = 1400)
         val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard)

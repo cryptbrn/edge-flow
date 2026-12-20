@@ -30,7 +30,7 @@
         </activity>
 
         <service
-            android:name=".core.GestureService"
+            android:name=".core.service.GestureService"
             android:exported="true"
             android:label="@string/service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -43,7 +43,7 @@
         </service>
 
         <service
-            android:name=".core.ToggleTile"
+            android:name=".core.service.ToggleTile"
             android:exported="true"
             android:icon="@drawable/ic_tile"
             android:label="@string/tile_label"

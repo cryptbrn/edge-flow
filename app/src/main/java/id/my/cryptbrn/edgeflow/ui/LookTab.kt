@@ -100,7 +100,6 @@ fun LookTab(state: FluidState) {
             },
         )
 
-        SectionTitle(R.string.size_title)
         SliderRow(
             title = R.string.size_title,
             valueText = stringResource(R.string.percent_value, settings.scale),

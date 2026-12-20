@@ -33,9 +33,11 @@ overlays, so "draw over other apps" is not needed. The app has no internet permi
 
 ## Screenshots
 
-| The gestures | A trigger | Try the shape |
-| --- | --- | --- |
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The Gestures tab: the service is on, the master switch is on and the four edges are listed with their actions" width="250"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The bottom edge with its three zones, one selected, and the sliders for the zone" width="250"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="The Look & feel tab with the shape being tried out" width="250"> |
+| The gestures | A trigger | Try the shape | Mid-swipe |
+| --- | --- | --- | --- |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The Gestures tab: the service is on, the master switch is on and the four edges are listed with their actions" width="220"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The bottom edge with its three zones, the first selected, and its actions" width="220"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="The Look & feel tab with the shape rising out of the Try it box" width="220"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="The Fluid shape with the Home icon, halfway through a swipe over the Settings app" width="220"> |
+
+Taken on an Android 16 emulator.
 
 ## Install
 
@@ -55,6 +57,21 @@ Android only lets you switch an accessibility service on in the settings:
 2. Switch **Use EdgeFlow** on and accept.
 
 The gestures work from then on, also after a restart.
+
+Force-stopping the app from the settings switches the service off, like it does for any
+accessibility service; switch it back on the same way.
+
+## Android's own gestures
+
+On a phone with gesture navigation, Android listens to the edges of the screen too: back on the
+left and right, home at the bottom, the notification shade at the top. The app stays out of their
+way rather than fighting them:
+
+- The strips on the top and the bottom start above and below the areas Android keeps for its own
+  gestures, and above the navigation bar on a phone with three buttons.
+- The strips on the left and the right ask Android to leave their touches alone. Android honours
+  that for the 200dp nearest the bottom corner of the screen, and takes the back gesture above
+  that. The side zones sit low by default, where a thumb rests, so they work there.
 
 ## Build
 
@@ -103,7 +120,7 @@ properties file are ignored by git.
 ./gradlew testDebugUnitTest
 ```
 
-Forty-one tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+Forty-four tests pin down the parts that must not drift: the rules of a swipe (when a zone is
 selected, when the hold action is armed, what lifting the finger runs), where the zones go on
 every edge, when the gestures pause, and that a trigger and its zones survive being stored and
 read back.
@@ -114,8 +131,8 @@ read back.
   needed root (Menu, Key code, Kill app, Next app), the Pro purchase, the Tasker plugin, and the
   workarounds for Android 8 and 9. Everything is free and nothing calls home.
 - **New:** a tap at the edge goes through to the app below; no "draw over other apps" permission;
-  the shape can be tried out inside the app; auto-rotate, screenshot and lock screen work without
-  root on Android 9 and up.
+  the strips keep clear of Android's own gestures (see above); the shape can be tried out inside
+  the app; auto-rotate, screenshot and lock screen work without root on Android 9 and up.
 
 ## License
 

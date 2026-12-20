@@ -6,7 +6,6 @@ import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.Choreographer
 import android.view.WindowManager
 
 internal class TapReplay(
@@ -15,56 +14,127 @@ internal class TapReplay(
     private val paramsOf: (TriggerOverlay) -> WindowManager.LayoutParams?,
 ) {
     private val handler = Handler(Looper.getMainLooper())
-    private val choreographer = Choreographer.getInstance()
-    private var active = false
-
-    fun isBusy(): Boolean {
-        return active
+    private var trigger: TriggerOverlay? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var x = 0f
+    private var y = 0f
+    private var heldMs = 0L
+    private var attempt = 0
+    private var reflected = false
+    private var awaitingResult = false
+    private val replayNow = Runnable {
+        replay()
+    }
+    private val finishNow = Runnable {
+        finishAttempt()
     }
 
-    fun handOver(trigger: TriggerOverlay, x: Float, y: Float, heldMs: Long) {
-        val params = paramsOf(trigger)
-        if (active || params == null || !trigger.isAttachedToWindow) {
+    fun isBusy(): Boolean {
+        return trigger != null
+    }
+
+    fun handOver(strip: TriggerOverlay, x: Float, y: Float, heldMs: Long) {
+        val window = paramsOf(strip)
+        if (trigger != null || window == null || !strip.isAttachedToWindow) {
             return
         }
-        active = true
-        trigger.passingThrough = true
-        setTouchable(trigger, params, false)
-        choreographer.postFrameCallback {
-            choreographer.postFrameCallback {
-                replay(trigger, params, x, y, heldMs)
+        trigger = strip
+        params = window
+        this.x = x
+        this.y = y
+        this.heldMs = heldMs
+        attempt = 0
+        strip.passingThrough = true
+        setTouchable(strip, window, false)
+        handler.postDelayed(replayNow, FIRST_WAIT_MS)
+    }
+
+    fun onReflected() {
+        if (trigger == null) {
+            return
+        }
+        reflected = true
+    }
+
+    private fun replay() {
+        val strip = trigger
+        val window = params
+        if (strip == null || window == null) {
+            return
+        }
+        if (!strip.isAttachedToWindow) {
+            end()
+            return
+        }
+        attempt += 1
+        reflected = false
+        awaitingResult = true
+        val duration = heldMs.coerceIn(MIN_DURATION_MS, MAX_DURATION_MS)
+        var accepted = false
+        try {
+            accepted = host.replayGesture(gestureAt(x, y, duration), callback())
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not hand the touch to the app below", e)
+        }
+        Log.d(TAG, "Handed a ${duration} ms touch at ($x, $y) to the app below: accepted=$accepted")
+        if (!accepted) {
+            end()
+            return
+        }
+        handler.postDelayed(finishNow, duration + GRACE_MS)
+    }
+
+    private fun callback(): AccessibilityService.GestureResultCallback {
+        return object : AccessibilityService.GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription) {
+                Log.d(TAG, "The app below took the handed touch")
+                finishAttempt()
+            }
+
+            override fun onCancelled(gestureDescription: GestureDescription) {
+                Log.d(TAG, "The system cancelled the handed touch")
+                finishAttempt()
             }
         }
     }
 
-    private fun replay(
-        trigger: TriggerOverlay,
-        params: WindowManager.LayoutParams,
-        x: Float,
-        y: Float,
-        heldMs: Long,
-    ) {
-        if (!trigger.isAttachedToWindow) {
-            end(trigger, params)
+    private fun finishAttempt() {
+        handler.removeCallbacks(finishNow)
+        if (!awaitingResult) {
             return
         }
-        val duration = heldMs.coerceIn(MIN_DURATION_MS, MAX_DURATION_MS)
-        var accepted = false
-        try {
-            accepted = host.replayGesture(gestureAt(x, y, duration), callback(trigger, params))
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not hand the touch to the app below", e)
-        }
-        if (!accepted) {
-            end(trigger, params)
+        awaitingResult = false
+        if (trigger == null) {
             return
         }
-        handler.postDelayed(
-            {
-                end(trigger, params)
-            },
-            duration + GRACE_MS,
-        )
+        if (!reflected) {
+            end()
+            return
+        }
+        if (attempt >= MAX_ATTEMPTS) {
+            Log.w(TAG, "Gave up handing the touch to the app below after $attempt attempts")
+            end()
+            return
+        }
+        val wait = RETRY_WAIT_MS * attempt
+        handler.postDelayed(replayNow, wait)
+    }
+
+    private fun end() {
+        handler.removeCallbacks(replayNow)
+        handler.removeCallbacks(finishNow)
+        awaitingResult = false
+        val strip = trigger
+        val window = params
+        trigger = null
+        params = null
+        if (strip == null || window == null) {
+            return
+        }
+        strip.passingThrough = false
+        if (strip.isAttachedToWindow) {
+            setTouchable(strip, window, true)
+        }
     }
 
     private fun gestureAt(x: Float, y: Float, duration: Long): GestureDescription {
@@ -74,47 +144,26 @@ internal class TapReplay(
         return GestureDescription.Builder().addStroke(stroke).build()
     }
 
-    private fun callback(
-        trigger: TriggerOverlay,
-        params: WindowManager.LayoutParams,
-    ): AccessibilityService.GestureResultCallback {
-        return object : AccessibilityService.GestureResultCallback() {
-            override fun onCompleted(gestureDescription: GestureDescription) {
-                end(trigger, params)
-            }
-
-            override fun onCancelled(gestureDescription: GestureDescription) {
-                end(trigger, params)
-            }
-        }
-    }
-
-    private fun end(trigger: TriggerOverlay, params: WindowManager.LayoutParams) {
-        if (!active) {
-            return
-        }
-        active = false
-        trigger.passingThrough = false
-        if (trigger.isAttachedToWindow) {
-            setTouchable(trigger, params, true)
-        }
-    }
-
-    private fun setTouchable(trigger: TriggerOverlay, params: WindowManager.LayoutParams, touchable: Boolean) {
+    private fun setTouchable(strip: TriggerOverlay, window: WindowManager.LayoutParams, touchable: Boolean) {
         val flag = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         if (touchable) {
-            params.flags = params.flags and flag.inv()
+            window.flags = window.flags and flag.inv()
         } else {
-            params.flags = params.flags or flag
+            window.flags = window.flags or flag
         }
-        windows.move(trigger, params)
+        windows.move(strip, window)
     }
 
     companion object {
         private const val TAG = "EdgeFlow"
 
-        const val MIN_DURATION_MS = 10L
+        const val MIN_DURATION_MS = 40L
         const val MAX_DURATION_MS = 1500L
+
+        const val FIRST_WAIT_MS = 60L
+
+        const val RETRY_WAIT_MS = 150L
+        const val MAX_ATTEMPTS = 3
 
         const val GRACE_MS = 400L
     }

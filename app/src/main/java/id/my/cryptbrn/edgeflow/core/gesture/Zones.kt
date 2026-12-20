@@ -35,8 +35,8 @@ object Zones {
     }
 
     fun usableArea(screen: ScreenInfo): ZoneRect {
-        val bottom = min(screen.height - screen.insetBottom, screen.keyboardTop)
-        val top = min(screen.insetTop, bottom)
+        val bottom = min(screen.height - max(screen.insetBottom, screen.systemGestureBottom), screen.keyboardTop)
+        val top = min(max(screen.insetTop, screen.systemGestureTop), bottom)
         val right = min(screen.width - screen.insetRight, screen.width)
         val left = min(screen.insetLeft, right)
         return ZoneRect(left, top, right, bottom)

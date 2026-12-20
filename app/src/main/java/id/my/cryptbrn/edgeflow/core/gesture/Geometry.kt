@@ -25,6 +25,8 @@ data class ScreenInfo(
     val insetLeft: Int = 0,
     val insetRight: Int = 0,
     val keyboardTop: Int = height,
+    val systemGestureTop: Int = 0,
+    val systemGestureBottom: Int = 0,
 ) {
     fun dp(value: Float): Int {
         return (value * density).roundToInt()

@@ -94,14 +94,13 @@ fun GesturesTab(state: FluidState, onOpenEdge: (Edge) -> Unit) {
             )
         }
 
-        SectionTitle(R.string.hold_duration_title)
-        SectionIntro(R.string.hold_duration_intro)
         SliderRow(
             title = R.string.hold_duration_title,
             valueText = stringResource(R.string.millis, settings.holdDurationMs),
             value = settings.holdDurationMs.toFloat(),
             range = HOLD_RANGE,
             steps = HOLD_STEPS,
+            intro = R.string.hold_duration_intro,
             onValueChange = { value ->
                 val ms = (value / HOLD_STEP.toFloat()).toInt() * HOLD_STEP
                 if (ms != settings.holdDurationMs) {

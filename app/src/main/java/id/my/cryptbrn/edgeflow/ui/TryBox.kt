@@ -104,6 +104,7 @@ private class PreviewView(context: Context) : FrameLayout(context) {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val action = event.actionMasked
         if (action == MotionEvent.ACTION_DOWN) {
+            parent?.requestDisallowInterceptTouchEvent(true)
             return touchDown(event)
         }
         val current = engine
@@ -114,14 +115,15 @@ private class PreviewView(context: Context) : FrameLayout(context) {
             touchMove(event, current)
             return true
         }
-        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+        if (action == MotionEvent.ACTION_UP) {
             engine = null
             removeCallbacks(holdTimer)
-            if (action == MotionEvent.ACTION_UP) {
-                deliver(current.up(now()))
-            } else {
-                deliver(current.cancel())
-            }
+            deliver(current.lift(depthOf(event), alongOf(event), 0, 0f, now()))
+        }
+        if (action == MotionEvent.ACTION_CANCEL) {
+            engine = null
+            removeCallbacks(holdTimer)
+            deliver(current.cancel())
         }
         return true
     }
@@ -131,7 +133,15 @@ private class PreviewView(context: Context) : FrameLayout(context) {
         if (currentDriver == null) {
             return false
         }
-        val started = GestureEngine(GestureEngine.SELECT_DP, holdMs, slopDp, true, false, false)
+        val started = GestureEngine(
+            selectDp = GestureEngine.SELECT_DP,
+            holdAfterMs = holdMs,
+            slopDp = slopDp,
+            hasHoldAction = true,
+            instantPrimary = false,
+            instantSecondary = false,
+            snapToZones = config.segments.size > 1,
+        )
         engine = started
         started.down(now())
         downX = event.x
@@ -141,10 +151,16 @@ private class PreviewView(context: Context) : FrameLayout(context) {
     }
 
     private fun touchMove(event: MotionEvent, current: GestureEngine) {
-        val depthDp = (downY - event.y) / density
-        val alongDp = (event.x - downX) / density
-        deliver(current.move(depthDp, alongDp, 0, 0f, now()))
+        deliver(current.move(depthOf(event), alongOf(event), 0, 0f, now()))
         armHoldTimer(current)
+    }
+
+    private fun depthOf(event: MotionEvent): Float {
+        return (downY - event.y) / density
+    }
+
+    private fun alongOf(event: MotionEvent): Float {
+        return (event.x - downX) / density
     }
 
     private fun armHoldTimer(current: GestureEngine) {

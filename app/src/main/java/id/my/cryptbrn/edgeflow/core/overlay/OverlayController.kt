@@ -257,6 +257,10 @@ internal class OverlayController(private val host: OverlayHost) : TriggerOverlay
         }
     }
 
+    override fun onReflectedTouch(trigger: TriggerOverlay) {
+        replay.onReflected()
+    }
+
     private fun runAction(spec: ActionSpec) {
         if (spec.action == Action.Screenshot) {
             feedback.hide()
