@@ -5,9 +5,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
-import java.text.Collator
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.core.model.InstalledApp
+import java.text.Collator
 
 data class InstalledApp(val packageName: String, val label: String, val icon: Bitmap?)
 

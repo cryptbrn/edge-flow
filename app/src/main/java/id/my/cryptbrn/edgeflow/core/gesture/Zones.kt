@@ -1,10 +1,10 @@
 package id.my.cryptbrn.edgeflow.core.gesture
 
+import id.my.cryptbrn.edgeflow.core.model.Edge
+import id.my.cryptbrn.edgeflow.core.model.TriggerConfig
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import id.my.cryptbrn.edgeflow.core.model.Edge
-import id.my.cryptbrn.edgeflow.core.model.TriggerConfig
 
 object Zones {
     const val MIN_SIZE = 15

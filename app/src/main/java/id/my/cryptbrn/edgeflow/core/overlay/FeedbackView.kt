@@ -8,12 +8,12 @@ import android.graphics.Path
 import android.graphics.drawable.Drawable
 import android.view.Choreographer
 import android.view.View
-import kotlin.math.max
-import kotlin.math.min
 import id.my.cryptbrn.edgeflow.core.gesture.Zones
 import id.my.cryptbrn.edgeflow.core.model.AnimationStyle
 import id.my.cryptbrn.edgeflow.core.model.AppSettings
 import id.my.cryptbrn.edgeflow.core.model.Edge
+import kotlin.math.max
+import kotlin.math.min
 
 class FeedbackView(context: Context) : View(context) {
     var onShow: (() -> Unit)? = null
@@ -22,7 +22,6 @@ class FeedbackView(context: Context) : View(context) {
 
     private var style = AnimationStyle.Fluid
     private var primaryColor: Int = AppSettings.DEFAULT_PRIMARY_COLOR
-    private var accentColor: Int = AppSettings.DEFAULT_ACCENT_COLOR
     private var showOutline = true
     private var scale = 1f
 
@@ -80,7 +79,6 @@ class FeedbackView(context: Context) : View(context) {
     fun configure(settings: AppSettings) {
         style = settings.animation
         primaryColor = settings.primaryColor
-        accentColor = settings.accentColor
         showOutline = settings.showOutline
         scale = Zones.scaleFactor(settings.scale)
     }

@@ -1,12 +1,12 @@
 package id.my.cryptbrn.edgeflow.core.overlay
 
 import android.graphics.drawable.Drawable
-import kotlin.math.max
 import id.my.cryptbrn.edgeflow.core.config.Defaults
 import id.my.cryptbrn.edgeflow.core.gesture.GestureEvent
 import id.my.cryptbrn.edgeflow.core.model.ActionSpec
 import id.my.cryptbrn.edgeflow.core.model.Edge
 import id.my.cryptbrn.edgeflow.core.model.TriggerConfig
+import kotlin.math.max
 
 internal class GestureDriver(
     private val feedback: FeedbackView,

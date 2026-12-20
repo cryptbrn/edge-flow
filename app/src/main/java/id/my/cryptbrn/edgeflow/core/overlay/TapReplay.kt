@@ -1,7 +1,7 @@
 package id.my.cryptbrn.edgeflow.core.overlay
 
-import android.accessibilityservice.GestureDescription
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
