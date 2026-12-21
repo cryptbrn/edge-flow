@@ -3,16 +3,16 @@ package id.my.cryptbrn.edgeflow.core.gesture
 import id.my.cryptbrn.edgeflow.core.model.Edge
 import id.my.cryptbrn.edgeflow.core.model.TriggerConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ZonesTest {
     private val screen = ScreenInfo(
         width = 1080,
-        height = 2400,
+        height = 2436,
         density = 3f,
-        insetTop = 90,
-        insetBottom = 126,
+        clear = Edges(top = 90, bottom = 126),
     )
 
     private val edges = Edge.entries.toList()
@@ -28,9 +28,9 @@ class ZonesTest {
                     assertTrue("$edge $location $size", rect.left >= area.left)
                     assertTrue("$edge $location $size", rect.top >= area.top)
                     assertTrue("$edge $location $size", rect.right <= area.right)
-                    assertTrue("$edge $location $size", rect.bottom <= area.bottom)
+                    assertTrue("$edge $location $size", rect.bottom <= screen.height)
                     if (edge == Edge.Bottom) {
-                        assertEquals("$edge $location $size", area.bottom, rect.bottom)
+                        assertEquals("$edge $location $size", Zones.bottomEdge(screen, trigger), rect.bottom)
                     }
                     if (edge == Edge.Top) {
                         assertEquals("$edge $location $size", area.top, rect.top)
@@ -66,22 +66,34 @@ class ZonesTest {
                 assertEquals(screen.dp(Zones.SIDE_MARGIN_DP), rect.left)
                 assertEquals(screen.width - screen.dp(Zones.SIDE_MARGIN_DP), rect.right)
             } else {
-                assertEquals(screen.insetTop + screen.dp(Zones.BAR_MARGIN_DP), rect.top)
-                assertEquals(screen.height - screen.insetBottom - screen.dp(Zones.BAR_MARGIN_DP), rect.bottom)
+                assertEquals(screen.clear.top + screen.dp(Zones.BAR_MARGIN_DP), rect.top)
+                assertEquals(screen.height - screen.clear.bottom - screen.dp(Zones.BAR_MARGIN_DP), rect.bottom)
             }
         }
     }
 
     @Test
-    fun theZonesStayOutOfTheAreasAndroidKeepsForItsOwnGestures() {
-        val gestures = screen.copy(insetBottom = 0, systemGestureTop = 160, systemGestureBottom = 84)
-        val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), gestures)
-        assertEquals(2400 - 84, bottom.bottom)
-        val top = Zones.zoneRect(Edge.Top, TriggerConfig(edge = Edge.Top), gestures)
-        assertEquals(160, top.top)
+    fun withButtonsTheBottomStripReachesOverTheNavigationBar() {
+        val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), screen)
+        assertEquals(2436, bottom.bottom)
+        assertEquals(2436 - 36, bottom.top)
+    }
 
-        val barred = gestures.copy(insetBottom = 126)
-        assertEquals(2400 - 126, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), barred).bottom)
+    @Test
+    fun withGesturesOrOnRequestTheBottomStripStaysAboveTheBand() {
+        val gestures = screen.copy(gestureNavigation = true)
+        assertEquals(2436 - 126, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), gestures).bottom)
+
+        val raised = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom, coverBar = false), screen)
+        assertEquals(2436 - 126, raised.bottom)
+    }
+
+    @Test
+    fun theTopAndSideStripsStayAboveWhatTheyMustKeepClearOf() {
+        val topBand = screen.copy(clear = Edges(top = 160))
+        assertEquals(160, Zones.zoneRect(Edge.Top, TriggerConfig(edge = Edge.Top), topBand).top)
+        val sideBar = screen.copy(clear = Edges(right = 126))
+        assertEquals(1080 - 126, Zones.zoneRect(Edge.Right, TriggerConfig(edge = Edge.Right), sideBar).right)
     }
 
     @Test
@@ -89,6 +101,7 @@ class ZonesTest {
         val withKeyboard = screen.copy(keyboardTop = 1400)
         val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard)
         assertEquals(1400, bottom.bottom)
+        assertEquals(1400, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard).top + bottom.height)
         val left = Zones.zoneRect(Edge.Left, TriggerConfig(edge = Edge.Left), withKeyboard)
         assertEquals(1400 - screen.dp(Zones.BAR_MARGIN_DP), left.bottom)
     }
@@ -109,5 +122,37 @@ class ZonesTest {
         assertEquals(0, Zones.alpha(-5))
         assertEquals(255, Zones.alpha(140))
         assertEquals(1.5f, Zones.scaleFactor(999))
+    }
+}
+
+class ClearEdgesTest {
+    private val notch = Edges(top = 108)
+    private val bands = Edges(top = 144, left = 78, right = 78, bottom = 120)
+    private val mandatory = Edges(top = 144, bottom = 120)
+
+    @Test
+    fun withGestureNavigationTheTopAndTheBottomCountAndTheSidesDoNot() {
+        val clear = clearEdges(notch, bands, mandatory, barOnSides = false)
+        assertEquals(Edges(top = 144, left = 0, right = 0, bottom = 120), clear)
+    }
+
+    @Test
+    fun withButtonsTheSidesCountTooSoASideNavigationBarIsKeptClear() {
+        val sideBar = Edges(top = 144, right = 126, bottom = 120)
+        val clear = clearEdges(notch, sideBar, mandatory, barOnSides = true)
+        assertEquals(Edges(top = 144, left = 0, right = 126, bottom = 120), clear)
+    }
+
+    @Test
+    fun theCutoutCountsEvenWhereNoGestureBandIs() {
+        val wideCutout = Edges(top = 108, left = 36)
+        val clear = clearEdges(wideCutout, Edges.NONE, Edges.NONE, barOnSides = false)
+        assertEquals(Edges(top = 108, left = 36), clear)
+    }
+
+    @Test
+    fun aFullScreenAppShowsAsNothingAtTheTop() {
+        assertFalse(Edges(top = 144).isFullScreen())
+        assertTrue(clearEdges(Edges.NONE, Edges(bottom = 36), Edges(bottom = 36), barOnSides = false).isFullScreen())
     }
 }

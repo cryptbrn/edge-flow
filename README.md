@@ -17,6 +17,10 @@ workarounds.
 - Sliding along the edge, up and down on the sides or left and right on the top and bottom,
   runs two more actions.
 - A tap that stays at the edge goes through to the app below, so nothing at the very edge is lost.
+- On a phone with buttons for navigation, the bottom zone reaches over the navigation bar, so a
+  swipe starts at the very edge of the screen. Taps on the buttons of the bar still go through.
+  It can be switched off for that edge.
+- When the keyboard opens, the strips move above it.
 - The gestures pause on the lock screen, in full-screen apps, while the keyboard is open, and in
   the apps you pick.
 - The same switch is in the app and in Quick Settings: add the **EdgeFlow** tile once to
@@ -63,15 +67,35 @@ accessibility service; switch it back on the same way.
 
 ## Android's own gestures
 
-On a phone with gesture navigation, Android listens to the edges of the screen too: back on the
-left and right, home at the bottom, the notification shade at the top. The app stays out of their
-way rather than fighting them:
+Android listens to the edges of the screen too, and what it does there depends on how the phone
+is navigated.
+
+**With buttons:** the bottom zone lies over the navigation bar, as in the original app. Only the
+lowest 12dp of the bar are under it, so the buttons are tapped as usual, and a tap that does land
+on the zone is handed to the bar.
+
+**With gesture navigation:** back on the left and right, home at the bottom, the notification
+shade at the top. The app stays out of their way rather than fighting them:
 
 - The strips on the top and the bottom start above and below the areas Android keeps for its own
-  gestures, and above the navigation bar on a phone with three buttons.
+  gestures.
 - The strips on the left and the right ask Android to leave their touches alone. Android honours
   that for the 200dp nearest the bottom corner of the screen, and takes the back gesture above
   that. The side zones sit low by default, where a thumb rests, so they work there.
+
+The strips follow the phone being turned, and step aside for the keyboard, the camera cutout and
+a navigation bar on the side of the screen in landscape.
+
+## Known limits
+
+- Some phones, XOS among them, do not let an app change system settings unless it came from a
+  store they trust. There the auto-rotate action only opens the page where that permission would
+  be.
+- Like any accessibility service, this one is switched off by Android when the app is
+  force-stopped. Phones that kill background apps aggressively to free memory do exactly that, so
+  exempt the app from battery optimisation on such a phone.
+- Android reports nothing about the keyboard to a window like this one, so the app asks for it
+  four times in a second while the screen is on.
 
 ## Build
 
@@ -120,7 +144,7 @@ properties file are ignored by git.
 ./gradlew testDebugUnitTest
 ```
 
-Forty-four tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+Fifty tests pin down the parts that must not drift: the rules of a swipe (when a zone is
 selected, when the hold action is armed, what lifting the finger runs), where the zones go on
 every edge, when the gestures pause, and that a trigger and its zones survive being stored and
 read back.
@@ -158,7 +182,7 @@ of how it behaves; it contains none of its code or assets.
 | `.../core/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `Geometry` holds the rectangles and screen facts they speak of |
 | `.../core/rules/` | `PauseRules`: when the gestures pause |
 | `.../core/apps/`, `.../core/actions/` | Listing the apps on the home screen; running an action |
-| `.../core/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `FeedbackView` with `GestureDriver` and `Spring` draws the shape, `ScreenProbe` measures the screen, `TapReplay` hands a lost touch to the app below, `ActionIcons` and `GestureTone` do the icon and the sound |
+| `.../core/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `FeedbackView` with `GestureDriver` and `Spring` draws the shape, `ScreenProbe` with `KeyboardWatch` measures the screen, `TapReplay` hands a lost touch to the app below, `ActionIcons` and `GestureTone` do the icon and the sound |
 | `.../core/service/` | `GestureService` (the accessibility service), `ToggleTile`, `ServiceStatus` |
 | `.../ui/` | The screens: `EdgeFlowApp` holds the navigation, then one file per tab and page, `TryBox` is where the shape can be tried out, `Common` for the shared pieces, `Theme`, `FluidState` |
 | `app/src/test/.../core/` | Tests for the rules, in the same packages as the code they cover |

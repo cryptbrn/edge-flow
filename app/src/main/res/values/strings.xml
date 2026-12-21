@@ -71,6 +71,8 @@
     <string name="thickness_title">Depth</string>
     <string name="thickness_intro">How far from the edge a swipe may start. Keep it small, so it takes as little as possible from the app below.</string>
     <string name="dp_value">%1$d dp</string>
+    <string name="cover_bar_title">Over the navigation bar</string>
+    <string name="cover_bar_summary">The zone reaches down over the navigation bar, so a swipe can start at the very edge of the screen. Taps on the buttons of the bar still go through.</string>
     <string name="visibility_title">Show the zone</string>
     <string name="visibility_intro">Draws a faint line where the zone is. Zero hides it.</string>
     <string name="percent_value">%1$d %%</string>

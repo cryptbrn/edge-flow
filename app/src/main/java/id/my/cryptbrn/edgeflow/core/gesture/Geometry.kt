@@ -16,17 +16,24 @@ data class ZoneRect(val left: Int, val top: Int, val right: Int, val bottom: Int
 
 data class DisplaySize(val width: Int, val height: Int)
 
+data class Edges(val top: Int = 0, val left: Int = 0, val right: Int = 0, val bottom: Int = 0) {
+    fun isFullScreen(): Boolean {
+        return top == 0
+    }
+
+    companion object {
+        val NONE = Edges()
+    }
+}
+
 data class ScreenInfo(
     val width: Int,
     val height: Int,
     val density: Float,
-    val insetTop: Int = 0,
-    val insetBottom: Int = 0,
-    val insetLeft: Int = 0,
-    val insetRight: Int = 0,
+    val clear: Edges = Edges.NONE,
     val keyboardTop: Int = height,
-    val systemGestureTop: Int = 0,
-    val systemGestureBottom: Int = 0,
+
+    val gestureNavigation: Boolean = false,
 ) {
     fun dp(value: Float): Int {
         return (value * density).roundToInt()

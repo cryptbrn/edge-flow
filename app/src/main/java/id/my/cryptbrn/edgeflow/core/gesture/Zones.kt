@@ -35,10 +35,10 @@ object Zones {
     }
 
     fun usableArea(screen: ScreenInfo): ZoneRect {
-        val bottom = min(screen.height - max(screen.insetBottom, screen.systemGestureBottom), screen.keyboardTop)
-        val top = min(max(screen.insetTop, screen.systemGestureTop), bottom)
-        val right = min(screen.width - screen.insetRight, screen.width)
-        val left = min(screen.insetLeft, right)
+        val bottom = min(screen.height - screen.clear.bottom, screen.keyboardTop)
+        val top = min(screen.clear.top, bottom)
+        val right = min(screen.width - screen.clear.right, screen.width)
+        val left = min(screen.clear.left, right)
         return ZoneRect(left, top, right, bottom)
     }
 
@@ -61,11 +61,11 @@ object Zones {
         if (edge.isHorizontal()) {
             val length = (reach.width * lengthShare(trigger.size)).roundToInt().coerceAtLeast(1)
             val start = reach.left + startOffset(reach.width, length, trigger.location)
-            val top = area.bottom - depth
             if (edge == Edge.Top) {
                 return ZoneRect(start, area.top, start + length, area.top + depth)
             }
-            return ZoneRect(start, top, start + length, area.bottom)
+            val bottom = bottomEdge(screen, trigger)
+            return ZoneRect(start, bottom - depth, start + length, bottom)
         }
         val length = (reach.height * lengthShare(trigger.size)).roundToInt().coerceAtLeast(1)
         val start = reach.top + startOffset(reach.height, length, trigger.location)
@@ -74,6 +74,14 @@ object Zones {
             return ZoneRect(area.left, start, area.left + depth, start + length)
         }
         return ZoneRect(left, start, area.right, start + length)
+    }
+
+    internal fun bottomEdge(screen: ScreenInfo, trigger: TriggerConfig): Int {
+        var bottom = screen.height
+        if (!trigger.coverBar || screen.gestureNavigation) {
+            bottom = screen.height - screen.clear.bottom
+        }
+        return min(bottom, screen.keyboardTop)
     }
 
     internal fun startOffset(span: Int, length: Int, location: Int): Int {
@@ -88,4 +96,23 @@ object Zones {
     private fun clamp(value: Int, low: Int, high: Int): Int {
         return max(low, min(high, value))
     }
+}
+
+internal fun clearEdges(cutout: Edges, gestures: Edges, mandatory: Edges, barOnSides: Boolean): Edges {
+    var left = cutout.left
+    var right = cutout.right
+    if (barOnSides) {
+        left = max(left, gestures.left, mandatory.left)
+        right = max(right, gestures.right, mandatory.right)
+    }
+    return Edges(
+        top = max(cutout.top, gestures.top, mandatory.top),
+        left = left,
+        right = right,
+        bottom = max(cutout.bottom, gestures.bottom, mandatory.bottom),
+    )
+}
+
+private fun max(first: Int, second: Int, third: Int): Int {
+    return max(first, max(second, third))
 }

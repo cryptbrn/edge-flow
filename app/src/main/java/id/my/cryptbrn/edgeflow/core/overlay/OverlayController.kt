@@ -70,8 +70,15 @@ internal class OverlayController(private val host: OverlayHost) : TriggerOverlay
         feedback.onIdle = {
             feedback.visibility = View.GONE
         }
+        windows.watchDisplay {
+            scheduleRefresh()
+        }
         probe.start()
         refresh()
+    }
+
+    fun setScreenOn(on: Boolean) {
+        probe.setScreenOn(on)
     }
 
     fun stop() {
@@ -83,6 +90,7 @@ internal class OverlayController(private val host: OverlayHost) : TriggerOverlay
         handler.removeCallbacks(refreshSoon)
         driver.abort()
         probe.stop()
+        windows.stopWatchingDisplay()
         if (feedbackParams != null) {
             windows.remove(feedback)
             feedbackParams = null
@@ -120,7 +128,6 @@ internal class OverlayController(private val host: OverlayHost) : TriggerOverlay
         Log.d(
             TAG,
             "Refresh: paused=$paused screen=${screen.width}x${screen.height} " +
-                "insets=${screen.insetTop}/${screen.insetBottom}/${screen.insetLeft}/${screen.insetRight} " +
                 "keyboardTop=${screen.keyboardTop} strips=${triggers.keys}",
         )
     }

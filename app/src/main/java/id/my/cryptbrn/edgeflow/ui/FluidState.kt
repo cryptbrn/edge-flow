@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import id.my.cryptbrn.edgeflow.core.apps.AppList
 import id.my.cryptbrn.edgeflow.core.config.ConfigStore
+import id.my.cryptbrn.edgeflow.core.gesture.usesGestureNavigation
 import id.my.cryptbrn.edgeflow.core.model.AppSettings
 import id.my.cryptbrn.edgeflow.core.model.Edge
 import id.my.cryptbrn.edgeflow.core.model.InstalledApp
@@ -53,6 +54,9 @@ class FluidState(context: Context) {
     var apps by mutableStateOf<List<InstalledApp>>(emptyList())
         private set
     var appsLoading by mutableStateOf(false)
+        private set
+
+    var gestureNavigation by mutableStateOf(false)
         private set
 
     fun start() {
@@ -101,6 +105,7 @@ class FluidState(context: Context) {
         triggers = store.triggers()
         settings = store.settings()
         serviceEnabled = ServiceStatus.isEnabled(appContext)
+        gestureNavigation = appContext.usesGestureNavigation()
     }
 
     fun save(trigger: TriggerConfig) {

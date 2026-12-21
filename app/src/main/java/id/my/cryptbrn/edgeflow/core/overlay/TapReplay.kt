@@ -160,7 +160,7 @@ internal class TapReplay(
         const val MIN_DURATION_MS = 40L
         const val MAX_DURATION_MS = 1500L
 
-        const val FIRST_WAIT_MS = 60L
+        const val FIRST_WAIT_MS = 100L
 
         const val RETRY_WAIT_MS = 150L
         const val MAX_ATTEMPTS = 3

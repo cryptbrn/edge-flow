@@ -50,6 +50,8 @@ data class TriggerConfig(
 
     val opacity: Int = DEFAULT_OPACITY,
 
+    val coverBar: Boolean = true,
+
     val instantPrimary: Boolean = false,
 
     val instantSecondary: Boolean = false,

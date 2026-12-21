@@ -3,7 +3,12 @@ package id.my.cryptbrn.edgeflow.core.overlay
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.Display
+import android.view.Surface
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -16,26 +21,59 @@ internal class OverlayWindows(private val context: Context) {
     val density: Float = context.resources.displayMetrics.density
 
     fun displaySize(): DisplaySize {
-        val metrics = context.resources.displayMetrics
-        var width = metrics.widthPixels
-        var height = metrics.heightPixels
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val bounds = windowManager.maximumWindowMetrics.bounds
-            width = bounds.width()
-            height = bounds.height()
-        } else {
-            val real = android.util.DisplayMetrics()
-            readRealSize(real)
-            width = real.widthPixels
-            height = real.heightPixels
+        val manager = context.getSystemService(DisplayManager::class.java)
+        if (manager == null) {
+            return DisplaySize(1, 1)
+        }
+        val display = manager.getDisplay(Display.DEFAULT_DISPLAY)
+        if (display == null) {
+            return DisplaySize(1, 1)
+        }
+        val mode = display.mode
+        var width = mode.physicalWidth
+        var height = mode.physicalHeight
+        val sideways = display.rotation == Surface.ROTATION_90 || display.rotation == Surface.ROTATION_270
+        if (sideways) {
+            val turned = width
+            width = height
+            height = turned
         }
         return DisplaySize(width, height)
     }
 
-    @Suppress("DEPRECATION")
-    private fun readRealSize(out: android.util.DisplayMetrics) {
-        windowManager.defaultDisplay.getRealMetrics(out)
+    fun watchDisplay(onChanged: () -> Unit) {
+        val manager = context.getSystemService(DisplayManager::class.java)
+        if (manager == null) {
+            return
+        }
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) {
+            }
+
+            override fun onDisplayRemoved(displayId: Int) {
+            }
+
+            override fun onDisplayChanged(displayId: Int) {
+                if (displayId == Display.DEFAULT_DISPLAY) {
+                    onChanged()
+                }
+            }
+        }
+        manager.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
+        displayListener = listener
     }
+
+    fun stopWatchingDisplay() {
+        val listener = displayListener
+        val manager = context.getSystemService(DisplayManager::class.java)
+        if (listener == null || manager == null) {
+            return
+        }
+        manager.unregisterDisplayListener(listener)
+        displayListener = null
+    }
+
+    private var displayListener: DisplayManager.DisplayListener? = null
 
     @SuppressLint("RtlHardcoded")
     fun params(): WindowManager.LayoutParams {

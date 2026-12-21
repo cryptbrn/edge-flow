@@ -24,6 +24,7 @@ class ConfigStore(context: Context) {
             size = prefs.getInt("trigger_${key}_size", defaults.size),
             thickness = prefs.getInt("trigger_${key}_thickness", defaults.thickness),
             opacity = prefs.getInt("trigger_${key}_opacity", defaults.opacity),
+            coverBar = prefs.getBoolean("trigger_${key}_cover_bar", true),
             instantPrimary = prefs.getBoolean("trigger_${key}_instant_primary", false),
             instantSecondary = prefs.getBoolean("trigger_${key}_instant_secondary", false),
             swipeStart = readSpec("trigger_${key}_swipe_start", defaults.swipeStart),
@@ -48,6 +49,7 @@ class ConfigStore(context: Context) {
         editor.putInt("trigger_${key}_size", trigger.size)
         editor.putInt("trigger_${key}_thickness", trigger.thickness)
         editor.putInt("trigger_${key}_opacity", trigger.opacity)
+        editor.putBoolean("trigger_${key}_cover_bar", trigger.coverBar)
         editor.putBoolean("trigger_${key}_instant_primary", trigger.instantPrimary)
         editor.putBoolean("trigger_${key}_instant_secondary", trigger.instantSecondary)
         writeSpec(editor, "trigger_${key}_swipe_start", trigger.swipeStart)

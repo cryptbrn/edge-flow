@@ -176,6 +176,16 @@ fun TriggerScreen(
             )
 
             SectionTitle(R.string.zone_section)
+            if (edge == Edge.Bottom && !state.gestureNavigation) {
+                SwitchRow(
+                    title = R.string.cover_bar_title,
+                    summary = R.string.cover_bar_summary,
+                    checked = trigger.coverBar,
+                    onCheckedChange = { on ->
+                        state.save(trigger.copy(coverBar = on))
+                    },
+                )
+            }
             SliderRow(
                 title = R.string.location_title,
                 valueText = locationHint(edge),

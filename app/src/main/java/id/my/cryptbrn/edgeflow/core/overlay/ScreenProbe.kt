@@ -5,35 +5,38 @@ import android.util.Log
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
-import kotlin.math.max
-import id.my.cryptbrn.edgeflow.core.gesture.DisplaySize
+import id.my.cryptbrn.edgeflow.core.gesture.Edges
 import id.my.cryptbrn.edgeflow.core.gesture.ScreenInfo
+import id.my.cryptbrn.edgeflow.core.gesture.clearEdges
+import id.my.cryptbrn.edgeflow.core.gesture.usesGestureNavigation
 
 internal class ScreenProbe(
     private val windows: OverlayWindows,
     private val host: OverlayHost,
     private val onChange: () -> Unit,
 ) {
+    private val keyboardWatch = KeyboardWatch(host.serviceContext) { open, height ->
+        keyboard = Keyboard(open = open, height = height)
+        host.keyboardOpen = open
+        onChange()
+    }
     private var view: View? = null
-    private var insets = Insets()
-    private var size = DisplaySize(1, 1)
+    private var clear = Edges.NONE
+    private var keyboard = Keyboard()
 
     fun screen(): ScreenInfo {
+        val size = windows.displaySize()
         var keyboardTop = size.height
-        if (insets.keyboardOpen) {
-            keyboardTop = size.height - insets.keyboardHeight
+        if (keyboard.open) {
+            keyboardTop = size.height - keyboard.height
         }
         return ScreenInfo(
             width = size.width,
             height = size.height,
             density = windows.density,
-            insetTop = insets.top,
-            insetBottom = insets.bottom,
-            insetLeft = insets.left,
-            insetRight = insets.right,
+            clear = clear,
             keyboardTop = keyboardTop,
-            systemGestureTop = insets.systemGestureTop,
-            systemGestureBottom = insets.systemGestureBottom,
+            gestureNavigation = hasGestureNavigation(),
         )
     }
 
@@ -41,7 +44,6 @@ internal class ScreenProbe(
         if (view != null) {
             return
         }
-        size = windows.displaySize()
         val probe = View(host.serviceContext)
         probe.setOnApplyWindowInsetsListener { _, reported ->
             onInsets(reported)
@@ -54,9 +56,11 @@ internal class ScreenProbe(
         if (windows.add(probe, params)) {
             view = probe
         }
+        keyboardWatch.start()
     }
 
     fun stop() {
+        keyboardWatch.stop()
         val probe = view
         if (probe == null) {
             return
@@ -65,70 +69,56 @@ internal class ScreenProbe(
         windows.remove(probe)
     }
 
+    fun setScreenOn(on: Boolean) {
+        if (on) {
+            keyboardWatch.start()
+        } else {
+            keyboardWatch.stop()
+        }
+    }
+
     private fun onInsets(reported: WindowInsets) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             readTypes(reported)
         } else {
             readLegacy(reported)
         }
-        host.immersive = insets.immersive
-        host.keyboardOpen = insets.keyboardOpen
+        host.immersive = clear.isFullScreen()
+        Log.d(TAG, "Screen: kept clear $clear")
         onChange()
     }
 
     private fun readTypes(reported: WindowInsets) {
-        val bars = reported.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        val keyboard = reported.getInsets(WindowInsets.Type.ime())
-        val gestures = reported.getInsets(WindowInsets.Type.systemGestures())
-        val mandatory = reported.getInsets(WindowInsets.Type.mandatorySystemGestures())
-        insets = Insets(
-            top = bars.top,
-            bottom = bars.bottom,
-            left = bars.left,
-            right = bars.right,
-            keyboardOpen = reported.isVisible(WindowInsets.Type.ime()),
-            keyboardHeight = keyboard.bottom,
-            immersive = !reported.isVisible(WindowInsets.Type.systemBars()),
-            systemGestureTop = max(gestures.top, mandatory.top),
-            systemGestureBottom = max(gestures.bottom, mandatory.bottom),
-        )
-        Log.d(
-            TAG,
-            "System gesture areas: top=${max(gestures.top, mandatory.top)} " +
-                "bottom=${max(gestures.bottom, mandatory.bottom)}",
-        )
+        val cutout = edgesOf(reported.getInsets(WindowInsets.Type.displayCutout()))
+        val gestures = edgesOf(reported.getInsets(WindowInsets.Type.systemGestures()))
+        val mandatory = edgesOf(reported.getInsets(WindowInsets.Type.mandatorySystemGestures()))
+        clear = clearEdges(cutout, gestures, mandatory, barOnSides = !hasGestureNavigation())
+    }
+
+    private fun edgesOf(insets: android.graphics.Insets): Edges {
+        return Edges(top = insets.top, left = insets.left, right = insets.right, bottom = insets.bottom)
+    }
+
+    private fun hasGestureNavigation(): Boolean {
+        return host.serviceContext.usesGestureNavigation()
     }
 
     @Suppress("DEPRECATION")
     private fun readLegacy(reported: WindowInsets) {
-        val bottom = reported.stableInsetBottom
-        val keyboardHeight = reported.systemWindowInsetBottom - bottom
-        insets = Insets(
+        val bar = reported.stableInsetBottom
+        val keyboardHeight = reported.systemWindowInsetBottom - bar
+        clear = Edges(
             top = reported.systemWindowInsetTop,
-            bottom = bottom,
             left = reported.systemWindowInsetLeft,
             right = reported.systemWindowInsetRight,
-            keyboardOpen = keyboardHeight > 0,
-            keyboardHeight = keyboardHeight,
-            immersive = reported.systemWindowInsetTop == 0 && reported.stableInsetTop > 0,
-            systemGestureTop = 0,
-            systemGestureBottom = 0,
+            bottom = bar,
         )
+        keyboard = Keyboard(open = keyboardHeight > 0, height = keyboardHeight)
     }
+
+    private class Keyboard(val open: Boolean = false, val height: Int = 0)
 
     companion object {
         private const val TAG = "EdgeFlow"
     }
-
-    private class Insets(
-        val top: Int = 0,
-        val bottom: Int = 0,
-        val left: Int = 0,
-        val right: Int = 0,
-        val keyboardOpen: Boolean = false,
-        val keyboardHeight: Int = 0,
-        val immersive: Boolean = false,
-        val systemGestureTop: Int = 0,
-        val systemGestureBottom: Int = 0,
-    )
 }

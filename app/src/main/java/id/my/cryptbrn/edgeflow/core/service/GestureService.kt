@@ -138,7 +138,11 @@ class GestureService : AccessibilityService(), OverlayHost, SharedPreferences.On
     private fun onScreenEvent(action: String?) {
         if (action == Intent.ACTION_SCREEN_OFF) {
             keyguardLocked = true
+            controller.setScreenOn(false)
         } else {
+            if (action == Intent.ACTION_SCREEN_ON) {
+                controller.setScreenOn(true)
+            }
             refreshKeyguard()
         }
         controller.scheduleRefresh()
