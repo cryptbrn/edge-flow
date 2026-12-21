@@ -30,14 +30,12 @@
     <string name="service_title">Turn on the gesture service</string>
     <string name="service_body">Android switches accessibility services on itself. Open the accessibility settings, choose EdgeFlow and switch it on. Nothing else is needed: the app has no other permission to grant.</string>
     <string name="service_action">Open accessibility settings</string>
-        <string name="master_title">Gestures</string>
+    <string name="master_title">Gestures</string>
     <string name="master_hint_on">Swipe inwards from the edges below to run their actions. The Quick Settings tile switches them off and on again.</string>
     <string name="master_hint_off">Turn on to use the gestures.</string>
     <string name="edges_title">Edges</string>
     <string name="edges_intro">Each edge of the screen is one trigger. Tap an edge to change its gestures.</string>
     <string name="edge_no_actions">No actions set yet</string>
-    <string name="edge_paused">Off</string>
-    <string name="edge_zones">Zone %1$d of %2$d</string>
     <string name="hold_duration_title">Swipe &amp; hold duration</string>
     <string name="hold_duration_intro">How long the finger has to pause at the end of a long swipe before the hold action takes over.</string>
     <string name="millis">%1$d ms</string>

@@ -99,7 +99,8 @@ a navigation bar on the side of the screen in landscape.
 
 ## Build
 
-Requires JDK 17 and an Android SDK; `local.properties` points at the SDK.
+Requires JDK 17 and an Android SDK; `local.properties` points at the SDK. The libraries and
+their versions are listed in `gradle/libs.versions.toml`.
 
 ```bash
 ./gradlew assembleDebug
@@ -144,10 +145,11 @@ properties file are ignored by git.
 ./gradlew testDebugUnitTest
 ```
 
-Fifty tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+Sixty-six tests pin down the parts that must not drift: the rules of a swipe (when a zone is
 selected, when the hold action is armed, what lifting the finger runs), where the zones go on
-every edge, when the gestures pause, and that a trigger and its zones survive being stored and
-read back.
+every edge, when the gestures pause, how a stored document reads back (older, unknown and broken
+alike), and that every change made through the repository arrives, also when changes come at the
+same time.
 
 ## What is different from the original
 
@@ -177,19 +179,34 @@ of how it behaves; it contains none of its code or assets.
 
 | Path | Purpose |
 | --- | --- |
-| `app/src/main/java/id/my/cryptbrn/edgeflow/core/model/` | What a trigger is: `Action`, `Trigger`, `AppSettings`, `InstalledApp`. Nothing here depends on the rest of the app |
-| `.../core/config/` | `ConfigStore` keeps it all in shared preferences, with `SegmentCodec` and the `Defaults` of a fresh install |
-| `.../core/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `Geometry` holds the rectangles and screen facts they speak of |
-| `.../core/rules/` | `PauseRules`: when the gestures pause |
-| `.../core/apps/`, `.../core/actions/` | Listing the apps on the home screen; running an action |
-| `.../core/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `FeedbackView` with `GestureDriver` and `Spring` draws the shape, `ScreenProbe` with `KeyboardWatch` measures the screen, `TapReplay` hands a lost touch to the app below, `ActionIcons` and `GestureTone` do the icon and the sound |
-| `.../core/service/` | `GestureService` (the accessibility service), `ToggleTile`, `ServiceStatus` |
-| `.../ui/` | The screens: `EdgeFlowApp` holds the navigation, then one file per tab and page, `TryBox` is where the shape can be tried out, `Common` for the shared pieces, `Theme`, `FluidState` |
-| `app/src/test/.../core/` | Tests for the rules, in the same packages as the code they cover |
+| `app/src/main/java/id/my/cryptbrn/edgeflow/domain/` | What the app knows and decides. No screen and no storage in it |
+| `.../domain/model/` | `Action`, `TriggerConfig` and `AppSettings`, brought together in `AppConfig`; `Defaults` for a fresh install; `InstalledApp` |
+| `.../domain/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `Geometry` holds the rectangles and the facts about the screen they speak of |
+| `.../domain/rules/` | When the gestures pause, and which app counts as the one in front |
+| `.../domain/repository/` | The contracts: `SettingsRepository`, `AppRepository`, `SystemStateRepository` |
+| `.../data/local/` | `ConfigSerializer` writes the settings as one JSON document; `AppIcons` draws the icons of apps once and keeps them |
+| `.../data/repository/` | What sits behind the contracts: the settings in DataStore, the apps from the launcher, the state of the system from its settings |
+| `.../service/` | `GestureService`, the accessibility service, with `ActionExecutor`; `ToggleTile` for Quick Settings |
+| `.../service/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `ScreenProbe` with `KeyboardWatch` measures the screen, `TapReplay` hands a lost touch to the app below, `GestureTone` does the sound and the vibration |
+| `.../ui/feedback/` | The shape a gesture draws: `FeedbackView` with `GestureDriver`, `Spring` and `HoldTimer`, and `ActionIcons`. The overlays and the "Try it" box share it |
+| `.../ui/navigation/` | `Screen`: where the user can be; `EdgeFlowApp`: the navigation, the tabs and the app bar |
+| `.../ui/gestures/`, `trigger/`, `picker/`, `apps/`, `look/`, `about/` | One package per screen. Each has its `Screen`, its `ViewModel`, and the `UiState` the screen is drawn from |
+| `.../ui/components/`, `.../ui/theme/` | The pieces more than one screen uses, and the colours |
+| `.../di/` | Where Hilt is told what sits behind what |
+| `.../util/` | A few small helpers |
+| `app/src/test/.../` | Tests, in the same packages as the code they cover |
 | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/accessibility_service.xml` | The service declaration and what it may see |
 
 The package is `id.my.cryptbrn`, the reverse of cryptbrn.my.id, with `edgeflow` for this app.
-Inside it, `core` holds everything that works without a screen and `ui` holds the screens; `core`
-never depends on `ui`. Inside `core` the packages only lean on the ones listed above them, so
-`model` is at the bottom and `service` at the top. The overlays do not know the service class:
-they read what they need through the small `OverlayHost` interface, which the service implements.
+
+The layers lean downwards only. `domain` depends on nothing else in the app. `data` and `service`
+depend on `domain`, and so do the screens, which take nothing from `data`: a screen asks a
+`ViewModel`, which asks a repository contract, and shows the `UiState` that comes back as a
+`StateFlow`. `di` is the one place that knows both sides and puts the implementations behind the
+contracts. The overlays do not know the service class: they read what they need through the small
+`OverlayHost` interface, which the service implements.
+
+The screens are Jetpack Compose; the places they can lead to are Navigation Compose routes that
+carry what the next screen needs. The settings are one document that DataStore keeps and the
+service follows, so that a change made on a screen reaches the gestures without anything in
+between having to pass it on.
