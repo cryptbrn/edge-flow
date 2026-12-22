@@ -10,12 +10,12 @@ import id.my.cryptbrn.edgeflow.domain.repository.AppRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SystemStateRepository
 import id.my.cryptbrn.edgeflow.ui.UI_STOP_TIMEOUT_MS
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class GesturesViewModel @Inject constructor(
@@ -57,8 +57,8 @@ class GesturesViewModel @Inject constructor(
         }
     }
 
-    fun serviceSettingsIntent(): Intent {
-        return systemState.serviceSettingsIntent()
+    fun serviceSettingsIntents(): List<Intent> {
+        return systemState.serviceSettingsIntents()
     }
 
     private fun updateSettings(change: (AppSettings) -> AppSettings) {

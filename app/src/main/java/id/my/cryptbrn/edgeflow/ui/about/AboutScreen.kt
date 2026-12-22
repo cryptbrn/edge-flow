@@ -107,7 +107,7 @@ fun AboutScreen(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel())
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = {
-                    context.openSettings(viewModel.serviceSettingsIntent())
+                    context.openSettings(viewModel.serviceSettingsIntents())
                 },
             ) {
                 Text(stringResource(R.string.about_open_settings))

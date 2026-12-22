@@ -10,5 +10,5 @@ interface SystemStateRepository {
 
     fun isGestureNavigation(): Boolean
 
-    fun serviceSettingsIntent(): Intent
+    fun serviceSettingsIntents(): List<Intent>
 }

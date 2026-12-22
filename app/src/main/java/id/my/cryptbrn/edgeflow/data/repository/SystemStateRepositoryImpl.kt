@@ -4,20 +4,22 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import id.my.cryptbrn.edgeflow.di.GestureServiceComponent
 import id.my.cryptbrn.edgeflow.domain.repository.SystemStateRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class SystemStateRepositoryImpl @Inject constructor(
@@ -53,14 +55,29 @@ class SystemStateRepositoryImpl @Inject constructor(
         return mode == NAVIGATION_GESTURES
     }
 
-    override fun serviceSettingsIntent(): Intent {
-
+    override fun serviceSettingsIntents(): List<Intent> {
+        val intents = ArrayList<Intent>()
         val details = Intent(DETAILS_ACTION)
         details.putExtra(COMPONENT_EXTRA, service.flattenToString())
-        if (details.resolveActivity(context.packageManager) != null) {
-            return details
+        if (mayStart(details)) {
+            intents.add(details)
         }
-        return Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        intents.add(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        return intents
+    }
+
+    @Suppress("DEPRECATION")
+    private fun mayStart(intent: Intent): Boolean {
+        val resolved = intent.resolveActivity(context.packageManager)
+        if (resolved == null) {
+            return false
+        }
+        val info = context.packageManager.getActivityInfo(resolved, 0)
+        val needed = info.permission
+        if (needed == null || needed.isEmpty()) {
+            return true
+        }
+        return context.checkPermission(needed, Process.myPid(), Process.myUid()) == PackageManager.PERMISSION_GRANTED
     }
 
     private fun observeSetting(uri: Uri, read: () -> Boolean): Flow<Boolean> {

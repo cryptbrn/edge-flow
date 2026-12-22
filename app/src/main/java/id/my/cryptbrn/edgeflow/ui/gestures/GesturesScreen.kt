@@ -58,7 +58,7 @@ fun GesturesScreen(onOpenEdge: (Edge) -> Unit, viewModel: GesturesViewModel = hi
         if (!uiState.serviceEnabled) {
             ServiceCard(
                 onOpen = {
-                    context.openSettings(viewModel.serviceSettingsIntent())
+                    context.openSettings(viewModel.serviceSettingsIntents())
                 },
             )
         }

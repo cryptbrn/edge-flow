@@ -9,12 +9,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SystemStateRepository
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class ToggleTile : TileService() {
@@ -83,7 +84,7 @@ class ToggleTile : TileService() {
     }
 
     private fun openServiceSettings() {
-        val intent = systemState.serviceSettingsIntent()
+        val intent = systemState.serviceSettingsIntents().first()
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startActivityAndCollapse(
