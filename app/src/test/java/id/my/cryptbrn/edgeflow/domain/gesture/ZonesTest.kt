@@ -97,12 +97,14 @@ class ZonesTest {
     }
 
     @Test
-    fun theKeyboardLiftsTheBottomZoneAndShortensTheSideZones() {
+    fun theKeyboardShortensTheSideZonesButLeavesTheBottomOneAtTheEdge() {
         val withKeyboard = screen.copy(keyboardTop = 1400)
         val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard)
-        assertEquals(1400, bottom.bottom)
+        assertEquals(2436, bottom.bottom)
+        assertEquals(screen.dp(12f), bottom.height)
 
-        assertEquals(1400, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard).top + bottom.height)
+        val aboveTheBar = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom, coverBar = false), withKeyboard)
+        assertEquals(2436 - 126, aboveTheBar.bottom)
         val left = Zones.zoneRect(Edge.Left, TriggerConfig(edge = Edge.Left), withKeyboard)
         assertEquals(1400 - screen.dp(Zones.BAR_MARGIN_DP), left.bottom)
     }

@@ -14,20 +14,10 @@ import dagger.hilt.components.SingletonComponent
 import id.my.cryptbrn.edgeflow.data.ConfigSerializer
 import id.my.cryptbrn.edgeflow.domain.model.AppConfig
 import id.my.cryptbrn.edgeflow.service.GestureService
-import javax.inject.Qualifier
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import javax.inject.Singleton
-
-@Qualifier
-@Retention(AnnotationRetention.RUNTIME)
-annotation class ApplicationScope
-
-@Qualifier
-@Retention(AnnotationRetention.RUNTIME)
-annotation class GestureServiceComponent
-
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {

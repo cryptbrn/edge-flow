@@ -33,6 +33,7 @@ import id.my.cryptbrn.edgeflow.domain.model.InstalledApp
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
 import id.my.cryptbrn.edgeflow.ui.components.SectionIntro
 import id.my.cryptbrn.edgeflow.ui.components.SectionTitle
+import id.my.cryptbrn.edgeflow.ui.backup.BackupSection
 import id.my.cryptbrn.edgeflow.ui.components.SliderRow
 import id.my.cryptbrn.edgeflow.ui.components.actionName
 import id.my.cryptbrn.edgeflow.ui.components.openSettings
@@ -111,6 +112,8 @@ fun GesturesScreen(onOpenEdge: (Edge) -> Unit, viewModel: GesturesViewModel = hi
             },
             onValueChange = viewModel::onHoldDurationChange,
         )
+
+        BackupSection()
     }
 }
 

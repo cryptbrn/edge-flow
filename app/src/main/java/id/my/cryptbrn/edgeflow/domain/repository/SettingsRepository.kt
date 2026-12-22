@@ -18,4 +18,8 @@ interface SettingsRepository {
     suspend fun updateSettings(change: (AppSettings) -> AppSettings)
 
     suspend fun toggleGestures(): Boolean
+
+    suspend fun export(): String
+
+    suspend fun restore(document: String): Boolean
 }

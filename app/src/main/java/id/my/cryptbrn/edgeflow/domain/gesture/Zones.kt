@@ -78,11 +78,10 @@ object Zones {
     }
 
     internal fun bottomEdge(screen: ScreenInfo, trigger: TriggerConfig): Int {
-        var bottom = screen.height
         if (!trigger.coverBar || screen.gestureNavigation) {
-            bottom = screen.height - screen.clear.bottom
+            return screen.height - screen.clear.bottom
         }
-        return min(bottom, screen.keyboardTop)
+        return screen.height
     }
 
     internal fun startOffset(span: Int, length: Int, location: Int): Int {

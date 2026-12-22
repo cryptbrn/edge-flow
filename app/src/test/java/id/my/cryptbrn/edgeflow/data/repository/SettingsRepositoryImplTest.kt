@@ -122,6 +122,56 @@ class SettingsRepositoryImplTest {
         assertTrue(stored().settings.enabled)
     }
 
+    @Test
+    fun aBackupHoldsEverythingAndPutsItAllBack() {
+        runBlocking {
+            repository.updateTrigger(Edge.Bottom) { trigger ->
+                trigger.copy(size = 70)
+            }
+            repository.updateSettings { settings ->
+                settings.copy(scale = 111, listedApps = setOf("id.bank.app"))
+            }
+        }
+        val backup = export()
+        assertTrue(backup.contains("111"))
+        runBlocking {
+            repository.updateSettings { settings ->
+                AppSettings()
+            }
+        }
+        assertTrue(restore(backup))
+        assertEquals(111, stored().settings.scale)
+        assertEquals(setOf("id.bank.app"), stored().settings.listedApps)
+        assertEquals(70, stored().trigger(Edge.Bottom).size)
+    }
+
+    @Test
+    fun textThatIsNotABackupChangesNothingAndSaysSo() {
+        val before = stored()
+        assertFalse(restore("hello"))
+        assertFalse(restore("{\"settings\": {\"scale\": \"big\"}}"))
+        assertEquals(before, stored())
+    }
+
+    @Test
+    fun aBackupWithLessInItKeepsWhatItHasAndDefaultsTheRest() {
+        assertTrue(restore("{\"settings\": {\"enabled\": false}}"))
+        assertFalse(stored().settings.enabled)
+        assertEquals(Defaults.triggers, stored().triggers)
+    }
+
+    private fun export(): String {
+        return runBlocking {
+            repository.export()
+        }
+    }
+
+    private fun restore(document: String): Boolean {
+        return runBlocking {
+            repository.restore(document)
+        }
+    }
+
     private fun toggle(): Boolean {
         return runBlocking {
             repository.toggleGestures()

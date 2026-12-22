@@ -86,7 +86,7 @@ class GestureService : AccessibilityService(), OverlayHost {
             return
         }
         controller?.onKeyguard(isKeyguardLocked())
-        val pkg = foregroundPackageOf(event.packageName?.toString(), packageName)
+        val pkg = foregroundPackageOf(event.packageName?.toString())
         if (pkg == null || pkg in keyboardPackages) {
             return
         }

@@ -40,6 +40,20 @@
     <string name="hold_duration_intro">How long the finger has to pause at the end of a long swipe before the hold action takes over.</string>
     <string name="millis">%1$d ms</string>
 
+    <string name="backup_title">Backup</string>
+    <string name="backup_intro">Keep your zones, actions and settings in a file, and put them back on this phone or another.</string>
+    <string name="backup_save">Save to a file</string>
+    <string name="backup_restore">Restore from a file</string>
+    <string name="backup_replace_title">Replace your settings?</string>
+    <string name="backup_replace_body">What the file holds takes the place of what is set now.</string>
+    <string name="backup_replace_ok">Replace</string>
+    <string name="cancel">Cancel</string>
+    <string name="backup_saved">Saved.</string>
+    <string name="backup_write_failed">The file could not be written.</string>
+    <string name="backup_restored">Restored.</string>
+    <string name="backup_not_a_backup">That file is not a backup of this app.</string>
+    <string name="backup_read_failed">The file could not be read.</string>
+
     <string name="gestures_section">Gestures</string>
     <string name="zones_title">Swipe zones</string>
     <string name="zones_intro">The edge is split into this many zones. Swiping inwards from a zone runs its actions.</string>
@@ -131,11 +145,11 @@
     <string name="pause_immersive_summary">For apps that hide the bars, such as games and video players.</string>
     <string name="pause_keyboard">While the keyboard is open</string>
     <string name="per_app_section">Per app</string>
-    <string name="per_app_intro">Choose where the gestures pause, then tick the apps it applies to.</string>
-    <string name="app_rule_everywhere">Everywhere</string>
+    <string name="per_app_intro">Where the gestures work and where they pause. Tick the apps the last two rules apply to.</string>
+    <string name="app_rule_everywhere">Work in every app</string>
     <string name="app_rule_pause_in_list">Pause in ticked apps</string>
-    <string name="app_rule_only_in_list">Only in ticked apps</string>
-    <string name="app_rule_everywhere_summary">The gestures work in every app.</string>
+    <string name="app_rule_only_in_list">Work only in ticked apps</string>
+    <string name="app_rule_everywhere_summary">No app is left out and none is paused.</string>
     <string name="app_rule_pause_in_list_summary">The gestures pause in the apps ticked below.</string>
     <string name="app_rule_only_in_list_summary">The gestures work in the apps ticked below, and nowhere else.</string>
     <string name="apps_empty_list">Tick the apps below.</string>
@@ -182,16 +196,9 @@
     <string name="about_open_settings">Open accessibility settings</string>
     <string name="about_developer_title">Developer</string>
     <string name="about_developer_name">Made by %1$s</string>
-    <string name="developer_name" translatable="false">Cryptbrn</string>
+    <string name="developer_name" translatable="false">cryptbrn</string>
     <string name="developer_website" translatable="false">https://cryptbrn.my.id</string>
     <string name="developer_website_label" translatable="false">cryptbrn.my.id</string>
-    <string name="about_source_title">Source code</string>
-    <string name="source_url" translatable="false">https://github.com/cryptbrn/edge-flow</string>
-    <string name="source_url_label" translatable="false">github.com/cryptbrn/edge-flow</string>
-    <string name="about_credit_title">Based on</string>
-    <string name="about_credit_text">A rewrite of Fluid Navigation Gestures by Francisco Barroso, written from how the original app behaves.</string>
-    <string name="original_url" translatable="false">https://play.google.com/store/apps/details?id=com.fb.fluid</string>
-    <string name="original_url_label" translatable="false">Fluid Navigation Gestures on Google Play</string>
     <string name="about_license_title">License</string>
     <string name="about_license_name">GNU General Public License v3.0 or later</string>
     <string name="license_url" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>

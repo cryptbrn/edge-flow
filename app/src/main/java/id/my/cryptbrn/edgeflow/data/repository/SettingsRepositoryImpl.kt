@@ -1,6 +1,7 @@
 package id.my.cryptbrn.edgeflow.data.repository
 
 import androidx.datastore.core.DataStore
+import id.my.cryptbrn.edgeflow.data.ConfigJson
 import id.my.cryptbrn.edgeflow.domain.model.ActionSpec
 import id.my.cryptbrn.edgeflow.domain.model.AppConfig
 import id.my.cryptbrn.edgeflow.domain.model.AppSettings
@@ -9,9 +10,10 @@ import id.my.cryptbrn.edgeflow.domain.model.Slot
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
 import id.my.cryptbrn.edgeflow.domain.model.withAction
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 @Singleton
 class SettingsRepositoryImpl @Inject constructor(private val store: DataStore<AppConfig>) : SettingsRepository {
@@ -33,6 +35,24 @@ class SettingsRepositoryImpl @Inject constructor(private val store: DataStore<Ap
         store.updateData { current ->
             current.copy(settings = change(current.settings))
         }
+    }
+
+    override suspend fun export(): String {
+        val config = config.first()
+        return ConfigJson.encode(config)
+    }
+
+    override suspend fun restore(document: String): Boolean {
+        var restored = AppConfig()
+        try {
+            restored = ConfigJson.decode(document)
+        } catch (e: IllegalArgumentException) {
+            return false
+        }
+        store.updateData {
+            restored
+        }
+        return true
     }
 
     override suspend fun toggleGestures(): Boolean {

@@ -45,11 +45,8 @@ private val sensitivePackages = setOf(
     "com.google.android.intentresolver",
 )
 
-internal fun foregroundPackageOf(eventPackage: String?, ownPackage: String): String? {
+internal fun foregroundPackageOf(eventPackage: String?): String? {
     if (eventPackage == null) {
-        return null
-    }
-    if (eventPackage == ownPackage) {
         return null
     }
     if (eventPackage in systemPackages) {

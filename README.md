@@ -3,10 +3,9 @@
 Swipe gestures for any Android phone: swipe inwards from an edge of the screen to go home, go
 back, open the recent apps and more, with a fluid shape that follows your finger.
 
-The original Fluid Navigation Gestures has not been maintained for years and was never open
-source. This app is a rewrite in Kotlin that follows how the original behaves: the gestures, the
-shape, the springs and the default triggers, built for current Android with none of the old
-workarounds.
+EdgeFlow is inspired by Fluid Navigation Gestures, the classic gesture app, and follows its
+features and base: the gestures, the shape and the default triggers. It is written in Kotlin for
+current Android.
 
 ## How it works
 
@@ -21,14 +20,18 @@ workarounds.
 - On a phone with buttons for navigation, the bottom zone reaches over the navigation bar, so a
   swipe starts at the very edge of the screen. Taps on the buttons of the bar still go through.
   It can be switched off for that edge.
-- When the keyboard opens, the strips move above it.
+- When the keyboard opens, the bottom zone stays at the edge of the screen, so a swipe up from
+  it still works. The zones on the sides end above the keyboard, so they never get in the way of
+  typing.
 - The gestures pause on the lock screen, in full-screen apps, while the keyboard is open, and in
   the apps you pick.
-- The same switch is in the app and in Quick Settings: add the **EdgeFlow** tile once to
-  turn the gestures off and on again.
+- The same switch is in the app and in Quick Settings: add the **EdgeFlow** tile once to turn the
+  gestures off and on again.
+- Everything you set can be saved to a file and restored from it, on this phone or another.
 
-Out of the box: the bottom edge has **Back**, **Home** (hold for **Recent apps**) and
-**Notifications**; the left and right edges have **Back** (hold for **Previous app**).
+Out of the box, as in Fluid Navigation Gestures: the bottom edge has **Back**, **Home** (hold for
+**Recent apps**) and **Notifications**; the left and right edges have **Back** (hold for
+**Previous app**).
 
 ## Permissions
 
@@ -57,8 +60,8 @@ adb install app-release.apk
 
 Android only lets you switch an accessibility service on in the settings:
 
-1. Open **Settings > Accessibility > Installed apps** and tap **EdgeFlow**.
-   The Gestures tab of the app has a button that opens this page.
+1. Open **Settings > Accessibility > Installed apps** and tap **EdgeFlow**. The Gestures tab
+   of the app has a button that opens this page.
 2. Switch **Use EdgeFlow** on and accept.
 
 The gestures work from then on, also after a restart.
@@ -71,7 +74,7 @@ accessibility service; switch it back on the same way.
 Android listens to the edges of the screen too, and what it does there depends on how the phone
 is navigated.
 
-**With buttons:** the bottom zone lies over the navigation bar, as in the original app. Only the
+**With buttons:** the bottom zone lies over the navigation bar, as in Fluid Navigation Gestures. Only the
 lowest 12dp of the bar are under it, so the buttons are tapped as usual, and a tap that does land
 on the zone is handed to the bar.
 
@@ -88,8 +91,8 @@ The zones on the left and the right reach 24dp inwards by default, twice as far 
 the bottom: a thumb coming off a side edge lands further in than the eye would guess. How far is
 a setting of each edge.
 
-The strips follow the phone being turned, and step aside for the keyboard, the camera cutout and
-a navigation bar on the side of the screen in landscape.
+The strips follow the phone being turned, and keep clear of the camera cutout and of a navigation
+bar on the side of the screen in landscape.
 
 ## Known limits
 
@@ -158,13 +161,13 @@ properties file are ignored by git.
 ./gradlew testDebugUnitTest
 ```
 
-Seventy tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+Seventy-four tests pin down the parts that must not drift: the rules of a swipe (when a zone is
 selected, when the hold action is armed, what lifting the finger runs), where the zones go on
 every edge, when the gestures pause, how a stored document reads back (older, unknown and broken
-alike), and that every change made through the repository arrives, also when changes come at the
-same time.
+alike), that every change made through the repository arrives, also when changes come at the same
+time, and that a backup holds everything and puts it all back.
 
-## What is different from the original
+## What differs from Fluid Navigation Gestures
 
 - **Gone:** hiding the navigation bar (phones have gesture navigation now), the actions that
   needed root (Menu, Key code, Kill app, Next app), the Pro purchase, the Tasker plugin, and the
@@ -185,8 +188,8 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
-Fluid Navigation Gestures was made by Francisco Barroso. This is an independent implementation
-of how it behaves; it contains none of its code or assets.
+Fluid Navigation Gestures was made by Francisco Barroso. EdgeFlow is inspired by it and follows
+its features and base, and contains none of its code or assets.
 
 ## Project layout
 
@@ -194,22 +197,23 @@ of how it behaves; it contains none of its code or assets.
 | --- | --- |
 | `app/src/main/java/id/my/cryptbrn/edgeflow/domain/` | What the app knows and decides. No screen and no storage in it |
 | `.../domain/model/` | `Action`, `TriggerConfig` and `AppSettings`, brought together in `AppConfig`; `Defaults` for a fresh install; `InstalledApp` |
-| `.../domain/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `Geometry` holds the rectangles and the facts about the screen they speak of |
+| `.../domain/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `ZoneRect`, `Edges` and `ScreenInfo` hold the rectangles and the facts about the screen they speak of |
 | `.../domain/rules/` | When the gestures pause, and which app counts as the one in front |
 | `.../domain/repository/` | The contracts: `SettingsRepository`, `AppRepository`, `SystemStateRepository` |
-| `.../data/` | `ConfigSerializer` writes the settings as one JSON document; `AppIcons` draws the icons of apps once and keeps them |
+| `.../data/` | `ConfigJson` turns the settings into text and back, `ConfigSerializer` keeps that text in DataStore, `BackupFiles` writes and reads a backup file, and `AppIcons` draws the icons of apps once and keeps them |
 | `.../data/repository/` | What sits behind the contracts: the settings in DataStore, the apps from the launcher, the state of the system from its settings |
 | `.../service/` | `GestureService`, the accessibility service, with `ActionExecutor`; `ToggleTile` for Quick Settings |
 | `.../service/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `ScreenProbe` with `KeyboardWatch` measures the screen, `TapReplay` hands a lost touch to the app below, `GestureTone` does the sound and the vibration |
-| `.../ui/feedback/` | The shape a gesture draws: `FeedbackView` with `GestureDriver`, `Spring` and `HoldTimer`, and `ActionIcons`. The overlays and the "Try it" box share it |
+| `.../ui/feedback/` | The shape a gesture draws: `FeedbackView` with `GestureDriver`, `Spring` and `GestureTimer`, and `ActionIcons`. The overlays and the "Try it" box share it |
 | `.../ui/navigation/` | `Screen`: where the user can be; `EdgeFlowApp`: the navigation, and the home screen with its three tabs, which slide into each other |
-| `.../ui/gestures/`, `trigger/`, `picker/`, `apps/`, `look/`, `about/` | One package per screen. Each has its `Screen`, its `ViewModel`, and the `UiState` the screen is drawn from |
+| `.../ui/gestures/`, `trigger/`, `picker/`, `apps/`, `look/`, `about/`, `backup/` | One package per screen: its `Screen`, its `ViewModel`, and the `UiState` the screen is drawn from |
 | `.../ui/components/`, `.../ui/theme/` | The pieces more than one screen uses, and the colours |
 | `.../di/` | Where Hilt is told what sits behind what |
 | `app/src/test/.../` | Tests, in the same packages as the code they cover |
 | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/accessibility_service.xml` | The service declaration and what it may see |
 
-The package is `id.my.cryptbrn`, the reverse of cryptbrn.my.id, with `edgeflow` for this app.
+The package is `id.my.cryptbrn.edgeflow`: the reverse of cryptbrn.my.id, with `edgeflow` for
+this app.
 
 The layers lean downwards only. `domain` depends on nothing else in the app. `data` and `service`
 depend on `domain`, and so do the screens, which take nothing from `data`: a screen asks a

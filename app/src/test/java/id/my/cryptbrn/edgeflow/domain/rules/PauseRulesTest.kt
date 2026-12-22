@@ -66,11 +66,17 @@ class PauseRulesTest {
     }
 
     @Test
-    fun systemChromeAndThisAppAreNeverTheForegroundApp() {
-        assertNull(foregroundPackageOf(null, me))
-        assertNull(foregroundPackageOf(me, me))
-        assertNull(foregroundPackageOf("com.android.systemui", me))
-        assertNull(foregroundPackageOf("android", me))
-        assertEquals(bank, foregroundPackageOf(bank, me))
+    fun onlyTheSystemChromeIsNeverTheForegroundApp() {
+        assertNull(foregroundPackageOf(null))
+        assertNull(foregroundPackageOf("com.android.systemui"))
+        assertNull(foregroundPackageOf("android"))
+        assertEquals(bank, foregroundPackageOf(bank))
+    }
+
+    @Test
+    fun thisAppCountsAsTheAppInFront() {
+        assertEquals(me, foregroundPackageOf(me))
+        assertFalse(isPaused(AppSettings(appRuleMode = AppRuleMode.OnlyInList, listedApps = setOf(me)), Situation(foregroundPackage = me)))
+        assertTrue(isPaused(AppSettings(appRuleMode = AppRuleMode.PauseInList, listedApps = setOf(me)), Situation(foregroundPackage = me)))
     }
 }

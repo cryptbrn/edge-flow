@@ -1,6 +1,6 @@
 Swipe inwards from an edge of the screen to go home. Go back with a swipe from the left. Open the recent apps by swiping up and pausing. All of it with a fluid shape that grows out of the edge and follows your finger.
 
-EdgeFlow is inspired by Fluid Navigation Gestures, the classic gesture app, and follows its features and base. It was never open source and had not been updated for years, so this app follows how it behaves and leaves out what phones no longer need.
+EdgeFlow is inspired by Fluid Navigation Gestures, the classic gesture app, and follows its features and base. It is built for current Android and leaves out what phones no longer need.
 
 <b>How it works</b>
 
@@ -10,6 +10,7 @@ EdgeFlow is inspired by Fluid Navigation Gestures, the classic gesture app, and 
 - A tap that stays at the edge goes through to the app below, so nothing at the very edge of the screen is lost.
 - The gestures pause on the lock screen, in full-screen apps, while the keyboard is open, and in the apps you pick.
 - Add the EdgeFlow tile to Quick Settings to turn the gestures off and on again.
+- Save everything you set to a file and restore it on this phone or another.
 
 <b>The actions</b>
 

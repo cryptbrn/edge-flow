@@ -124,23 +124,6 @@ fun AboutScreen(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel())
                 label = stringResource(R.string.developer_website_label),
             )
 
-            SectionTitle(R.string.about_source_title)
-            TextLink(
-                url = stringResource(R.string.source_url),
-                label = stringResource(R.string.source_url_label),
-            )
-
-            SectionTitle(R.string.about_credit_title)
-            Text(
-                stringResource(R.string.about_credit_text),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextLink(
-                url = stringResource(R.string.original_url),
-                label = stringResource(R.string.original_url_label),
-            )
-
             SectionTitle(R.string.about_license_title)
             Text(
                 stringResource(R.string.about_license_name),
