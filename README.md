@@ -96,6 +96,14 @@ a navigation bar on the side of the screen in landscape.
   exempt the app from battery optimisation on such a phone.
 - Android reports nothing about the keyboard to a window like this one, so the app asks for it
   four times in a second while the screen is on.
+- **Split screen** relies on a system action that some phones lack, XOS among them. There the
+  app swipes up with three fingers instead, which is how those phones open their multi-window:
+  on XOS the current app then becomes a floating window, from which split screen is one tap
+  away. Apps of the phone's maker may refuse it, and say so on the screen.
+- **Keyboard picker** opens the list of keyboards to choose from. On Android 14 and up that is
+  the keyboard page of the settings, since the system only shows its own picker to the app
+  that has the keyboard open.
+- When the phone turns an action down, the app says so instead of staying silent.
 
 ## Build
 
@@ -184,7 +192,7 @@ of how it behaves; it contains none of its code or assets.
 | `.../domain/gesture/` | `GestureEngine` holds the rules of one swipe; `Zones` says where a zone goes on an edge; `Geometry` holds the rectangles and the facts about the screen they speak of |
 | `.../domain/rules/` | When the gestures pause, and which app counts as the one in front |
 | `.../domain/repository/` | The contracts: `SettingsRepository`, `AppRepository`, `SystemStateRepository` |
-| `.../data/local/` | `ConfigSerializer` writes the settings as one JSON document; `AppIcons` draws the icons of apps once and keeps them |
+| `.../data/` | `ConfigSerializer` writes the settings as one JSON document; `AppIcons` draws the icons of apps once and keeps them |
 | `.../data/repository/` | What sits behind the contracts: the settings in DataStore, the apps from the launcher, the state of the system from its settings |
 | `.../service/` | `GestureService`, the accessibility service, with `ActionExecutor`; `ToggleTile` for Quick Settings |
 | `.../service/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `ScreenProbe` with `KeyboardWatch` measures the screen, `TapReplay` hands a lost touch to the app below, `GestureTone` does the sound and the vibration |
@@ -193,7 +201,6 @@ of how it behaves; it contains none of its code or assets.
 | `.../ui/gestures/`, `trigger/`, `picker/`, `apps/`, `look/`, `about/` | One package per screen. Each has its `Screen`, its `ViewModel`, and the `UiState` the screen is drawn from |
 | `.../ui/components/`, `.../ui/theme/` | The pieces more than one screen uses, and the colours |
 | `.../di/` | Where Hilt is told what sits behind what |
-| `.../util/` | A few small helpers |
 | `app/src/test/.../` | Tests, in the same packages as the code they cover |
 | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/accessibility_service.xml` | The service declaration and what it may see |
 

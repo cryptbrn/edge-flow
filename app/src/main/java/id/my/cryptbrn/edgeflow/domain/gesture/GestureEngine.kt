@@ -118,6 +118,7 @@ internal class GestureEngine(
             }
             return out
         }
+
         val wanted: Int
         if (along || slot < 0) {
             wanted = slotUnderFinger

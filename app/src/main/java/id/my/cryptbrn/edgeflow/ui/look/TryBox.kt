@@ -125,6 +125,7 @@ private class PreviewView(context: Context, private val icons: ActionIcons) : Fr
         started.down(event.eventTime)
         downX = event.x
         downY = event.y
+
         driver.begin(trigger, event.x, event.y, event.x, height.toFloat())
         return true
     }

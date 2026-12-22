@@ -20,7 +20,7 @@ import id.my.cryptbrn.edgeflow.domain.rules.isPaused
 import id.my.cryptbrn.edgeflow.ui.feedback.ActionIcons
 import id.my.cryptbrn.edgeflow.ui.feedback.FeedbackView
 import id.my.cryptbrn.edgeflow.ui.feedback.GestureDriver
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class OverlayController(
     private val host: OverlayHost,

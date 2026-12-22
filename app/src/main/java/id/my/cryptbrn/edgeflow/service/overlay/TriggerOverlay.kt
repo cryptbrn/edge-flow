@@ -19,7 +19,7 @@ import id.my.cryptbrn.edgeflow.domain.model.AppSettings
 import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
 import id.my.cryptbrn.edgeflow.ui.feedback.HoldTimer
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class TriggerOverlay(context: Context) : View(context) {
     interface Host {
@@ -155,9 +155,11 @@ internal class TriggerOverlay(context: Context) : View(context) {
             engine = null
             return false
         }
+
         pointerId = event.getPointerId(0)
         downX = event.rawX
         downY = event.rawY
+        Log.d(LOG_TAG, "Touch on ${config.edge} at ($downX, $downY)")
         val started = GestureEngine(
             selectDp = selectDp(),
             holdAfterMs = holdDurationMs,
@@ -201,12 +203,14 @@ internal class TriggerOverlay(context: Context) : View(context) {
                 timeMs = event.eventTime,
             )
         )
+
         current.hasHoldAction = chosenZoneHasAHoldAction(current.slot)
         holdTimer.follow(current)
         finishIfOver()
     }
 
     private fun onLift(event: MotionEvent, current: GestureEngine) {
+
         val place = placeOf(event.rawX, event.rawY)
         val events = current.lift(
             depthDp = place.depthDp,
@@ -256,6 +260,7 @@ internal class TriggerOverlay(context: Context) : View(context) {
             alongPx = y - downY
         }
         val slot = zoneOf(x, y)
+
         var centerPx = zone.top + zoneMiddle(slot) - downY
         if (config.edge.isHorizontal()) {
             centerPx = zone.left + zoneMiddle(slot) - downX

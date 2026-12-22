@@ -24,8 +24,7 @@ import id.my.cryptbrn.edgeflow.domain.rules.foregroundPackageOf
 import id.my.cryptbrn.edgeflow.service.overlay.OverlayController
 import id.my.cryptbrn.edgeflow.service.overlay.OverlayHost
 import id.my.cryptbrn.edgeflow.ui.feedback.ActionIcons
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
-import id.my.cryptbrn.edgeflow.util.serviceScope
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -69,6 +68,7 @@ class GestureService : AccessibilityService(), OverlayHost {
     override fun onServiceConnected() {
         registerScreenReceiver()
         loadKeyboards()
+
         val overlays = OverlayController(host = this, icons = icons, systemState = systemState)
         controller = overlays
         overlays.onKeyguard(isKeyguardLocked())
@@ -85,6 +85,7 @@ class GestureService : AccessibilityService(), OverlayHost {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             return
         }
+        controller?.onKeyguard(isKeyguardLocked())
         val pkg = foregroundPackageOf(event.packageName?.toString(), packageName)
         if (pkg == null || pkg in keyboardPackages) {
             return
@@ -94,6 +95,7 @@ class GestureService : AccessibilityService(), OverlayHost {
     }
 
     override fun onInterrupt() {
+
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -111,6 +113,7 @@ class GestureService : AccessibilityService(), OverlayHost {
         try {
             unregisterReceiver(screenReceiver)
         } catch (e: IllegalArgumentException) {
+
         }
         super.onDestroy()
     }
@@ -169,6 +172,7 @@ class GestureService : AccessibilityService(), OverlayHost {
     }
 
     private fun loadKeyboards() {
+
         val keyboards = getSystemService(InputMethodManager::class.java).enabledInputMethodList
         for (keyboard in keyboards) {
             keyboardPackages.add(keyboard.packageName)

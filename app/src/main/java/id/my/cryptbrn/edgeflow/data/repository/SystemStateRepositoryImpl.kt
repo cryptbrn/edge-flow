@@ -54,6 +54,7 @@ class SystemStateRepositoryImpl @Inject constructor(
     }
 
     override fun serviceSettingsIntent(): Intent {
+
         val details = Intent(DETAILS_ACTION)
         details.putExtra(COMPONENT_EXTRA, service.flattenToString())
         if (details.resolveActivity(context.packageManager) != null) {

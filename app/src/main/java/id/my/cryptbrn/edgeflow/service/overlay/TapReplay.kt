@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.WindowManager
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class TapReplay(
     private val host: OverlayHost,
@@ -66,6 +66,7 @@ internal class TapReplay(
         attempt += 1
         reflected = false
         awaitingResult = true
+
         val duration = heldMs.coerceIn(MIN_DURATION_MS, MAX_DURATION_MS)
         var accepted = false
         try {
@@ -78,6 +79,7 @@ internal class TapReplay(
             end()
             return
         }
+
         handler.postDelayed(finishNow, duration + GRACE_MS)
     }
 

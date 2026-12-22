@@ -30,10 +30,10 @@ data class ScreenInfo(
     val width: Int,
     val height: Int,
     val density: Float,
-    val clear: Edges = Edges.NONE,
-    val keyboardTop: Int = height,
+        val clear: Edges = Edges.NONE,
+        val keyboardTop: Int = height,
 
-    val gestureNavigation: Boolean = false,
+        val gestureNavigation: Boolean = false,
 ) {
     fun dp(value: Float): Int {
         return (value * density).roundToInt()

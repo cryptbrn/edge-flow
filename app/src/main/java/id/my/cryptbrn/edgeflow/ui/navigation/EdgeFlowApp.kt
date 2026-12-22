@@ -1,13 +1,16 @@
 package id.my.cryptbrn.edgeflow.ui.navigation
 
 import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -71,15 +74,18 @@ fun EdgeFlowApp() {
         NavHost(
             navController = navController,
             startDestination = Screen.Gestures,
-            modifier = Modifier.padding(padding),
+            modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding(),
             enterTransition = {
                 PageIn
             },
             exitTransition = {
-                PageAway
+                ExitTransition.None
             },
             popEnterTransition = {
-                PageBack
+                EnterTransition.None
             },
             popExitTransition = {
                 PageOut
@@ -188,16 +194,16 @@ private inline fun <reified T : Any> NavGraphBuilder.tab(
 ) {
     composable<T>(
         enterTransition = {
-            FadeIn
+            fadeIn(tween(MOVE_MS))
         },
         exitTransition = {
-            FadeOut
+            ExitTransition.None
         },
         popEnterTransition = {
-            FadeIn
+            EnterTransition.None
         },
         popExitTransition = {
-            FadeOut
+            ExitTransition.None
         },
         content = content,
     )
@@ -223,7 +229,8 @@ private fun NavBackStackEntry?.shownTab(): Tab? {
 
 private fun NavHostController.openTab(tab: Tab) {
     navigate(tab.screen) {
-        popUpTo(Screen.Gestures) {
+        popUpTo(graph.id) {
+            inclusive = true
             saveState = true
         }
         launchSingleTop = true
@@ -235,20 +242,11 @@ private fun NavHostController.leavePickers() {
     popBackStack<Screen.Trigger>(inclusive = false)
 }
 
-private val FadeIn = fadeIn(tween(MOVE_MS))
-private val FadeOut = fadeOut(tween(MOVE_MS))
 private val PageIn = slideInHorizontally(tween(MOVE_MS)) { full ->
     full
-} + fadeIn(tween(MOVE_MS))
-private val PageAway = slideOutHorizontally(tween(MOVE_MS)) { full ->
-    -full / AWAY_SHARE
-} + fadeOut(tween(MOVE_MS))
-private val PageBack = slideInHorizontally(tween(MOVE_MS)) { full ->
-    -full / AWAY_SHARE
-} + fadeIn(tween(MOVE_MS))
+}
 private val PageOut = slideOutHorizontally(tween(MOVE_MS)) { full ->
     full
-} + fadeOut(tween(MOVE_MS))
+}
 
 private const val MOVE_MS = 220
-private const val AWAY_SHARE = 4

@@ -1,8 +1,9 @@
-package id.my.cryptbrn.edgeflow.util
+package id.my.cryptbrn.edgeflow.ui.components
 
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 fun Context.openSettings(intent: Intent) {
     try {

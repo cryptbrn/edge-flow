@@ -101,6 +101,7 @@ class ZonesTest {
         val withKeyboard = screen.copy(keyboardTop = 1400)
         val bottom = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard)
         assertEquals(1400, bottom.bottom)
+
         assertEquals(1400, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), withKeyboard).top + bottom.height)
         val left = Zones.zoneRect(Edge.Left, TriggerConfig(edge = Edge.Left), withKeyboard)
         assertEquals(1400 - screen.dp(Zones.BAR_MARGIN_DP), left.bottom)

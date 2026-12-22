@@ -5,11 +5,11 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
-import id.my.cryptbrn.edgeflow.data.local.AppIcons
+import id.my.cryptbrn.edgeflow.data.AppIcons
 import id.my.cryptbrn.edgeflow.di.ApplicationScope
 import id.my.cryptbrn.edgeflow.domain.model.InstalledApp
 import id.my.cryptbrn.edgeflow.domain.repository.AppRepository
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted

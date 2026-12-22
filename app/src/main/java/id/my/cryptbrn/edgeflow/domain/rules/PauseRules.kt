@@ -20,6 +20,7 @@ internal fun isPaused(settings: AppSettings, situation: Situation): Boolean {
     if (pkg == null) {
         return false
     }
+
     if (pkg in sensitivePackages) {
         return true
     }

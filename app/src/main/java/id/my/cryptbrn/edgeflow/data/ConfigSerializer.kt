@@ -1,4 +1,4 @@
-package id.my.cryptbrn.edgeflow.data.local
+package id.my.cryptbrn.edgeflow.data
 
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer

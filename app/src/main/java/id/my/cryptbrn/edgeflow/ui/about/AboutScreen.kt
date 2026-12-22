@@ -43,8 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.ui.components.PageTopBar
 import id.my.cryptbrn.edgeflow.ui.components.SectionTitle
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
-import id.my.cryptbrn.edgeflow.util.openSettings
+import id.my.cryptbrn.edgeflow.LOG_TAG
+import id.my.cryptbrn.edgeflow.ui.components.openSettings
 
 @Composable
 fun AboutScreen(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel()) {

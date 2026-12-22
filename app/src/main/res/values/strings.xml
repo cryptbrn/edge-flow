@@ -106,9 +106,9 @@
     <string name="action_lock_screen">Lock screen</string>
     <string name="action_lock_screen_desc">Turn the screen off and lock the phone.</string>
     <string name="action_split_screen">Split screen</string>
-    <string name="action_split_screen_desc">Put the current app in split screen.</string>
+    <string name="action_split_screen_desc">Put the current app beside another one. On some phones it opens in a floating window instead.</string>
     <string name="action_keyboard_picker">Keyboard picker</string>
-    <string name="action_keyboard_picker_desc">Show the list of keyboards.</string>
+    <string name="action_keyboard_picker_desc">Show the keyboards to choose from.</string>
     <string name="action_volume_panel">Volume panel</string>
     <string name="action_volume_panel_desc">Show the volume slider.</string>
     <string name="action_rotation_lock">Auto-rotate</string>
@@ -175,7 +175,7 @@
     <string name="about_permission_title">Service</string>
     <string name="about_permission_ok">On. The gestures work.</string>
     <string name="about_permission_missing">Off. The Gestures tab shows how to turn it on.</string>
-    <string name="about_open_settings">Open system accessibility settings</string>
+    <string name="about_open_settings">Open accessibility settings</string>
     <string name="about_developer_title">Developer</string>
     <string name="about_developer_name">Made by %1$s</string>
     <string name="developer_name" translatable="false">Cryptbrn</string>
@@ -198,6 +198,7 @@
     <string name="toast_action_failed">Could not run %1$s</string>
     <string name="toast_app_missing">The app is no longer installed</string>
     <string name="toast_no_app_for_action">No app can handle this action</string>
+    <string name="toast_action_refused">The phone refused this action</string>
     <string name="toast_allow_system_settings">Allow changing system settings first</string>
     <string name="toast_rotation_locked">Auto-rotate off</string>
     <string name="toast_rotation_unlocked">Auto-rotate on</string>

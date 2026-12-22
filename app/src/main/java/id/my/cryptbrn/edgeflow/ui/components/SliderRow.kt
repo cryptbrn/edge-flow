@@ -8,8 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 @Composable
 fun SliderRow(
@@ -29,10 +31,22 @@ fun SliderRow(
     intro: Int? = null,
 ) {
     var dragging by remember { mutableStateOf(false) }
-    var dragged by remember { mutableIntStateOf(value) }
-    var shown = value
+    var draggedTo by remember { mutableFloatStateOf(value.toFloat()) }
+    var letGoAt by remember { mutableStateOf<Float?>(null) }
+
+    var shown = value.toFloat()
     if (dragging) {
-        shown = dragged
+        shown = draggedTo
+    } else {
+        val waiting = letGoAt
+        if (waiting != null && waiting != shown) {
+            shown = waiting
+        }
+    }
+    LaunchedEffect(value) {
+        if (letGoAt == value.toFloat()) {
+            letGoAt = null
+        }
     }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -43,7 +57,7 @@ fun SliderRow(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                valueText(shown),
+                valueText(shown.roundToInt()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -56,14 +70,15 @@ fun SliderRow(
             )
         }
         Slider(
-            value = shown.toFloat(),
+            value = shown,
             onValueChange = { moved ->
                 dragging = true
-                dragged = moved.toInt()
+                draggedTo = moved
             },
             onValueChangeFinished = {
                 dragging = false
-                onValueChange(dragged)
+                letGoAt = draggedTo
+                onValueChange(draggedTo.roundToInt())
             },
             valueRange = valueRange.start.toFloat()..valueRange.endInclusive.toFloat(),
             steps = steps,

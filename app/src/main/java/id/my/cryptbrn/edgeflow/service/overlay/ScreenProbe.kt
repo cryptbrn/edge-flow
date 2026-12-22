@@ -10,7 +10,7 @@ import android.view.WindowManager
 import id.my.cryptbrn.edgeflow.domain.gesture.Edges
 import id.my.cryptbrn.edgeflow.domain.gesture.ScreenInfo
 import id.my.cryptbrn.edgeflow.domain.gesture.clearEdges
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class ScreenProbe(
     private val context: Context,
@@ -27,6 +27,7 @@ internal class ScreenProbe(
     private var keyboard = Keyboard()
 
     fun screen(): ScreenInfo {
+
         val size = windows.displaySize()
         var keyboardTop = size.height
         if (keyboard.open) {

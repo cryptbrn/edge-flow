@@ -352,6 +352,7 @@ private fun TriggerPreview(edge: Edge, trigger: TriggerConfig, selected: Int) {
         val start = spanStart + Zones.startOffset(span.toInt(), length.toInt(), trigger.location)
         val count = trigger.segments.size
         val zoneLength = length / count
+
         val pull = (Zones.thicknessDp(trigger.thickness) - Zones.MIN_THICKNESS) /
             (Zones.MAX_THICKNESS - Zones.MIN_THICKNESS)
         val depth = 3.dp.toPx() + pull * 8.dp.toPx()

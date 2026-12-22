@@ -35,7 +35,7 @@ import id.my.cryptbrn.edgeflow.ui.components.SectionIntro
 import id.my.cryptbrn.edgeflow.ui.components.SectionTitle
 import id.my.cryptbrn.edgeflow.ui.components.SliderRow
 import id.my.cryptbrn.edgeflow.ui.components.actionName
-import id.my.cryptbrn.edgeflow.util.openSettings
+import id.my.cryptbrn.edgeflow.ui.components.openSettings
 
 @Composable
 fun GesturesScreen(onOpenEdge: (Edge) -> Unit, viewModel: GesturesViewModel = hiltViewModel()) {

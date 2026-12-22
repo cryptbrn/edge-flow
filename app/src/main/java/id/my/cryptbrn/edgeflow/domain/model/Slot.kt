@@ -4,11 +4,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class Slot {
-    Quick,
+        Quick,
 
-    Hold,
+        Hold,
 
-    SwipeStart,
+        SwipeStart,
 
-    SwipeEnd,
+        SwipeEnd,
 }

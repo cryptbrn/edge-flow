@@ -311,6 +311,7 @@ internal class FeedbackView(context: Context) : View(context) {
             if (maxDrag > 0f) {
                 pull = (depth / maxDrag).coerceIn(0f, 1f)
             }
+
             val pinch = half + pull * (-reach * 0.25f - half)
             val wedgeEnd = depth - 1.45f * radius
             stroke.strokeWidth = (1.2f * density).coerceAtLeast(1f)

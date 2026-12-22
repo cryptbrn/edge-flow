@@ -17,6 +17,7 @@ fun actionName(spec: ActionSpec, apps: List<InstalledApp>): String {
     if (spec.action != Action.OpenApp || spec.data.isEmpty()) {
         return name
     }
+
     var appName = spec.data
     val app = apps.withPackage(spec.data)
     if (app != null) {

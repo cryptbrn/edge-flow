@@ -28,6 +28,7 @@ internal class Spring(tension: Float, friction: Float) {
         if (!started || seconds <= 0f) {
             return
         }
+
         val dt = seconds / 2f
         for (index in 0 until 2) {
             val acceleration = -tension * (value - end) - friction * velocity

@@ -75,6 +75,7 @@ class GestureEngineTest {
     fun aFlickIsJudgedByWhereTheFingerEnds() {
         val engine = engine()
         engine.down(1000)
+
         move(engine, 20f, 0f, 1010)
         assertEquals(
             listOf(
@@ -114,6 +115,7 @@ class GestureEngineTest {
     fun aFingerThatMovesInwardsIsNeverAnEdgeSwipe() {
         val engine = engine()
         engine.down(1000)
+
         assertEquals(
             listOf(GestureEvent.Selected(slot), GestureEvent.Progress(30f, 60f)),
             move(engine, 30f, 60f, 1010),
@@ -224,6 +226,7 @@ class GestureEngineTest {
             listOf(GestureEvent.Selected(2), GestureEvent.Progress(45f, 40f)),
             engine.move(45f, 20f, 2, 40f, 1100),
         )
+
         assertEquals(listOf(GestureEvent.Progress(45f, 70f)), engine.move(45f, 70f, 3, 80f, 1200))
         assertEquals(listOf(GestureEvent.Release(2, held = false)), engine.lift(45f, 70f, 3, 80f, 1300))
     }

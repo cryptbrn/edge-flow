@@ -1,9 +1,11 @@
 package id.my.cryptbrn.edgeflow.service
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Path
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -16,7 +18,7 @@ import android.widget.Toast
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.domain.model.Action
 import id.my.cryptbrn.edgeflow.domain.model.ActionSpec
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class ActionExecutor(
     private val service: AccessibilityService,
@@ -66,16 +68,17 @@ internal class ActionExecutor(
             return start(Intent(Intent.ACTION_WEB_SEARCH))
         }
         if (action == Action.KeyboardPicker) {
-            showKeyboardPicker()
-            return true
+            return showKeyboardPicker()
         }
         if (action == Action.VolumePanel) {
-            val audio = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+            showVolumePanel()
             return true
         }
         if (action == Action.RotationLock) {
             return toggleRotationLock()
+        }
+        if (action == Action.SplitScreen) {
+            return toggleSplitScreen()
         }
         return performGlobalAction(action)
     }
@@ -100,23 +103,25 @@ internal class ActionExecutor(
         if (action == Action.PowerDialog) {
             constant = AccessibilityService.GLOBAL_ACTION_POWER_DIALOG
         }
-        if (action == Action.SplitScreen) {
-            constant = AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN
-        }
         if (action == Action.LockScreen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             constant = AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN
         }
         if (action == Action.Screenshot && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             constant = AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT
         }
-        if (constant < 0) {
-            return false
+        var done = false
+        if (constant >= 0) {
+            done = service.performGlobalAction(constant)
         }
-        val done = service.performGlobalAction(constant)
-        if (!done && action == Action.Home) {
+        if (done) {
+            return true
+        }
+        if (action == Action.Home) {
             return start(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
         }
-        return done
+        Log.w(LOG_TAG, "The phone refused $action")
+        toast(R.string.toast_action_refused)
+        return false
     }
 
     private fun quickSwitch(): Boolean {
@@ -130,6 +135,42 @@ internal class ActionExecutor(
             QUICK_SWITCH_DELAY_MS,
         )
         return true
+    }
+
+    private fun toggleSplitScreen(): Boolean {
+        if (service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)) {
+            return true
+        }
+        Log.w(LOG_TAG, "The phone has no split-screen action for services, trying a swipe with three fingers")
+        return swipeUpWithThreeFingers()
+    }
+
+    private fun swipeUpWithThreeFingers(): Boolean {
+        val metrics = appContext.resources.displayMetrics
+        val from = metrics.heightPixels * 3 / 4f
+        val to = metrics.heightPixels * 2 / 5f
+        val builder = GestureDescription.Builder()
+        for (share in intArrayOf(1, 4, 7)) {
+            val x = metrics.widthPixels * share / 8f
+            val path = Path()
+            path.moveTo(x, from)
+            path.lineTo(x, to)
+            builder.addStroke(GestureDescription.StrokeDescription(path, 0L, SPLIT_SWIPE_MS))
+        }
+        return service.dispatchGesture(builder.build(), null, null)
+    }
+
+    private fun showKeyboardPicker(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return start(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+        }
+        appContext.getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+        return true
+    }
+
+    private fun showVolumePanel() {
+        val audio = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
     }
 
     private fun launchPackage(pkg: String): Boolean {
@@ -150,11 +191,6 @@ internal class ActionExecutor(
             toast(R.string.toast_no_app_for_action)
             return false
         }
-    }
-
-    private fun showKeyboardPicker() {
-        val imm = appContext.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.showInputMethodPicker()
     }
 
     private fun toggleRotationLock(): Boolean {
@@ -186,5 +222,6 @@ internal class ActionExecutor(
 
     private companion object {
         const val QUICK_SWITCH_DELAY_MS = 250L
+        const val SPLIT_SWIPE_MS = 300L
     }
 }

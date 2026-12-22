@@ -2,7 +2,7 @@ package id.my.cryptbrn.edgeflow.data.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
-import id.my.cryptbrn.edgeflow.data.local.ConfigSerializer
+import id.my.cryptbrn.edgeflow.data.ConfigSerializer
 import id.my.cryptbrn.edgeflow.domain.model.Action
 import id.my.cryptbrn.edgeflow.domain.model.ActionSpec
 import id.my.cryptbrn.edgeflow.domain.model.AppConfig

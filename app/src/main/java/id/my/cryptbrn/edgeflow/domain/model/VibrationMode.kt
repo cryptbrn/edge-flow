@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 enum class VibrationMode(@StringRes val label: Int) {
     Off(R.string.vibration_off),
 
-    Haptic(R.string.vibration_haptic),
+        Haptic(R.string.vibration_haptic),
     Strong(R.string.vibration_strong),
 }

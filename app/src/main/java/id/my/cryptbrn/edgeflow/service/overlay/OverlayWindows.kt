@@ -14,7 +14,7 @@ import android.view.Surface
 import android.view.View
 import android.view.WindowManager
 import id.my.cryptbrn.edgeflow.domain.gesture.DisplaySize
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class OverlayWindows(private val context: Context) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -88,6 +88,7 @@ internal class OverlayWindows(private val context: Context) {
             flags,
             PixelFormat.TRANSLUCENT,
         )
+
         params.gravity = Gravity.LEFT or Gravity.TOP
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
         params.layoutInDisplayCutoutMode =
@@ -95,6 +96,7 @@ internal class OverlayWindows(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             params.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+
             params.setFitInsetsTypes(0)
         }
         return params
@@ -114,6 +116,7 @@ internal class OverlayWindows(private val context: Context) {
         try {
             windowManager.updateViewLayout(view, params)
         } catch (e: IllegalArgumentException) {
+
         }
     }
 
@@ -121,6 +124,7 @@ internal class OverlayWindows(private val context: Context) {
         try {
             windowManager.removeViewImmediate(view)
         } catch (e: IllegalArgumentException) {
+
         }
     }
 }

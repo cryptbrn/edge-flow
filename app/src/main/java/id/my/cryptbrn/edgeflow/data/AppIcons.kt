@@ -1,11 +1,11 @@
-package id.my.cryptbrn.edgeflow.data.local
+package id.my.cryptbrn.edgeflow.data
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
-import id.my.cryptbrn.edgeflow.util.LOG_TAG
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import javax.inject.Inject
 import javax.inject.Singleton
 

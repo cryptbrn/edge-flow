@@ -1,4 +1,4 @@
-package id.my.cryptbrn.edgeflow.data.local
+package id.my.cryptbrn.edgeflow.data
 
 import androidx.datastore.core.CorruptionException
 import id.my.cryptbrn.edgeflow.domain.model.Action
@@ -89,10 +89,11 @@ class ConfigSerializerTest {
 
     @Test
     fun aDocumentThatCannotBeReadIsReportedAsCorrupt() {
-        try {
+    try {
             read("""{"settings": {"scale": "big"}""")
             fail("A broken document must not read as settings")
         } catch (e: CorruptionException) {
+
         }
     }
 
@@ -104,7 +105,7 @@ class ConfigSerializerTest {
         }
     }
 
-    private fun read(document: String): AppConfig {
+        private fun read(document: String): AppConfig {
         return runBlocking {
             ConfigSerializer.readFrom(ByteArrayInputStream(document.toByteArray()))
         }

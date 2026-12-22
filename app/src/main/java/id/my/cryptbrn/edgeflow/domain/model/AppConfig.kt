@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 data class AppConfig(
     val settings: AppSettings = AppSettings(),
 
-    val triggers: Map<Edge, TriggerConfig> = Defaults.triggers,
+        val triggers: Map<Edge, TriggerConfig> = Defaults.triggers,
 ) {
     fun trigger(edge: Edge): TriggerConfig {
         val stored = triggers[edge]

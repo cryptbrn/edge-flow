@@ -9,7 +9,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SystemStateRepository
-import id.my.cryptbrn.edgeflow.util.serviceScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -53,6 +52,7 @@ class ToggleTile : TileService() {
             openServiceSettings()
             return
         }
+
         scope.launch {
             settings.toggleGestures()
         }

@@ -1,4 +1,4 @@
-package id.my.cryptbrn.edgeflow.util
+package id.my.cryptbrn.edgeflow.service
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

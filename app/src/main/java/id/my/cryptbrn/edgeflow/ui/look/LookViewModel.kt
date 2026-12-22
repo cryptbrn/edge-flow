@@ -18,7 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LookViewModel @Inject constructor(
     private val settings: SettingsRepository,
-    val actionIcons: ActionIcons,
+        val actionIcons: ActionIcons,
 ) : ViewModel() {
     val uiState: StateFlow<LookUiState> = settings.config.map { config ->
         LookUiState(
