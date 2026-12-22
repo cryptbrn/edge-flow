@@ -11,7 +11,7 @@ data class TriggerConfig(
 
         val size: Int = DEFAULT_SIZE,
 
-        val thickness: Int = DEFAULT_THICKNESS,
+        val thickness: Int? = null,
 
         val opacity: Int = DEFAULT_OPACITY,
 
@@ -54,7 +54,6 @@ data class TriggerConfig(
     companion object {
         const val DEFAULT_LOCATION = 50
         const val DEFAULT_SIZE = 100
-        const val DEFAULT_THICKNESS = 12
         const val DEFAULT_OPACITY = 0
 
         const val MAX_SEGMENTS = 4
@@ -99,3 +98,12 @@ internal fun TriggerConfig.withAction(zone: Int, slot: Slot, spec: ActionSpec): 
     }
     return copy(segments = zones)
 }
+
+val TriggerConfig.depth: Int
+    get() {
+        val set = thickness
+        if (set == null) {
+            return Defaults.thickness(edge)
+        }
+        return set
+    }

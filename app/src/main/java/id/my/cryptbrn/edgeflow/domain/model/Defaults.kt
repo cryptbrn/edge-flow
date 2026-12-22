@@ -35,6 +35,16 @@ object Defaults {
         )
     }
 
+    const val SIDE_THICKNESS = 24
+    const val EDGE_THICKNESS = 12
+
+    fun thickness(edge: Edge): Int {
+        if (edge == Edge.Left || edge == Edge.Right) {
+            return SIDE_THICKNESS
+        }
+        return EDGE_THICKNESS
+    }
+
     private fun bottomTrigger(): TriggerConfig {
         return TriggerConfig(
             edge = Edge.Bottom,

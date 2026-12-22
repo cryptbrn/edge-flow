@@ -135,6 +135,9 @@
     <string name="app_rule_everywhere">Everywhere</string>
     <string name="app_rule_pause_in_list">Pause in ticked apps</string>
     <string name="app_rule_only_in_list">Only in ticked apps</string>
+    <string name="app_rule_everywhere_summary">The gestures work in every app.</string>
+    <string name="app_rule_pause_in_list_summary">The gestures pause in the apps ticked below.</string>
+    <string name="app_rule_only_in_list_summary">The gestures work in the apps ticked below, and nowhere else.</string>
     <string name="apps_empty_list">Tick the apps below.</string>
 
     <string name="animation_title">Animation</string>
@@ -159,7 +162,8 @@
     <string name="sound_summary">A soft pop when an action runs.</string>
     <string name="vibration_title">Vibration</string>
     <string name="vibration_off">Off</string>
-    <string name="vibration_haptic">Light, following the system setting</string>
+    <string name="vibration_haptic">Light</string>
+    <string name="vibration_intro">The light one follows the system setting for touch feedback.</string>
     <string name="vibration_strong">Strong</string>
     <string name="try_title">Try it</string>
     <string name="try_hint">Swipe up from the bottom of this box. Swipe far and pause to see the hold action.</string>

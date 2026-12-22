@@ -2,6 +2,7 @@ package id.my.cryptbrn.edgeflow.domain.gesture
 
 import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
+import id.my.cryptbrn.edgeflow.domain.model.depth
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -57,7 +58,7 @@ object Zones {
     fun zoneRect(edge: Edge, trigger: TriggerConfig, screen: ScreenInfo): ZoneRect {
         val area = usableArea(screen)
         val reach = reachableArea(screen)
-        val depth = screen.dp(thicknessDp(trigger.thickness))
+        val depth = screen.dp(thicknessDp(trigger.depth))
         if (edge.isHorizontal()) {
             val length = (reach.width * lengthShare(trigger.size)).roundToInt().coerceAtLeast(1)
             val start = reach.left + startOffset(reach.width, length, trigger.location)

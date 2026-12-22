@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.domain.gesture.GestureEngine
 import id.my.cryptbrn.edgeflow.domain.gesture.GestureEvent
 import id.my.cryptbrn.edgeflow.domain.gesture.ZoneRect
@@ -18,8 +19,7 @@ import id.my.cryptbrn.edgeflow.domain.gesture.Zones
 import id.my.cryptbrn.edgeflow.domain.model.AppSettings
 import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
-import id.my.cryptbrn.edgeflow.ui.feedback.HoldTimer
-import id.my.cryptbrn.edgeflow.LOG_TAG
+import id.my.cryptbrn.edgeflow.ui.feedback.GestureTimer
 
 internal class TriggerOverlay(context: Context) : View(context) {
     interface Host {
@@ -49,7 +49,7 @@ internal class TriggerOverlay(context: Context) : View(context) {
     private val slopDp = ViewConfiguration.get(context).scaledTouchSlop / density
     private val marker = Paint(Paint.ANTI_ALIAS_FLAG)
     private val markerShape = RectF()
-    private val holdTimer = HoldTimer(this) { events ->
+    private val gestureTimer = GestureTimer(this) { events ->
         deliver(events)
     }
     private var engine: GestureEngine? = null
@@ -80,7 +80,7 @@ internal class TriggerOverlay(context: Context) : View(context) {
     fun cancelGesture() {
         val current = engine
         engine = null
-        holdTimer.stop()
+        gestureTimer.stop()
         if (current != null) {
             deliver(current.cancel())
         }
@@ -205,7 +205,7 @@ internal class TriggerOverlay(context: Context) : View(context) {
         )
 
         current.hasHoldAction = chosenZoneHasAHoldAction(current.slot)
-        holdTimer.follow(current)
+        gestureTimer.follow(current)
         finishIfOver()
     }
 
@@ -228,7 +228,7 @@ internal class TriggerOverlay(context: Context) : View(context) {
 
     private fun finish(events: List<GestureEvent>) {
         engine = null
-        holdTimer.stop()
+        gestureTimer.stop()
         deliver(events)
         host?.onGestureEnd(this)
     }

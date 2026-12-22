@@ -46,6 +46,7 @@ import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.InstalledApp
 import id.my.cryptbrn.edgeflow.domain.model.Slot
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
+import id.my.cryptbrn.edgeflow.domain.model.depth
 import id.my.cryptbrn.edgeflow.domain.model.withZoneCount
 import id.my.cryptbrn.edgeflow.ui.components.ActionRow
 import id.my.cryptbrn.edgeflow.ui.components.SectionIntro
@@ -242,7 +243,7 @@ fun TriggerScreen(
             )
             SliderRow(
                 title = R.string.thickness_title,
-                value = trigger.thickness,
+                value = trigger.depth,
                 valueRange = Zones.MIN_THICKNESS..Zones.MAX_THICKNESS,
                 intro = R.string.thickness_intro,
                 valueText = { thickness ->
@@ -353,7 +354,7 @@ private fun TriggerPreview(edge: Edge, trigger: TriggerConfig, selected: Int) {
         val count = trigger.segments.size
         val zoneLength = length / count
 
-        val pull = (Zones.thicknessDp(trigger.thickness) - Zones.MIN_THICKNESS) /
+        val pull = (Zones.thicknessDp(trigger.depth) - Zones.MIN_THICKNESS) /
             (Zones.MAX_THICKNESS - Zones.MIN_THICKNESS)
         val depth = 3.dp.toPx() + pull * 8.dp.toPx()
         val gap = 1.dp.toPx()

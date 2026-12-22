@@ -56,6 +56,7 @@ internal class GestureEngine(
 
     private var downTimeMs = 0L
     private var holdStartMs = NO_TIME
+    private var backSinceMs = NO_TIME
     private var moved = false
     private var lastDepthDp = 0f
     private var lastAlongDp = 0f
@@ -64,17 +65,28 @@ internal class GestureEngine(
         return phase != Phase.Idle
     }
 
-    fun holdCheckAt(): Long {
-        if (phase != Phase.Inward || slot < 0 || held || holdStartMs == NO_TIME) {
+    fun checkAt(): Long {
+        if (phase != Phase.Inward || slot < 0) {
             return NO_TIME
         }
-        return holdStartMs + holdAfterMs + 1
+        var next = NO_TIME
+        if (!held && holdStartMs != NO_TIME) {
+            next = holdStartMs + holdAfterMs + 1
+        }
+        if (backSinceMs != NO_TIME) {
+            val offAt = backSinceMs + BACK_CANCEL_MS + 1
+            if (next == NO_TIME || offAt < next) {
+                next = offAt
+            }
+        }
+        return next
     }
 
     fun down(timeMs: Long) {
         phase = Phase.Pending
         downTimeMs = timeMs
         holdStartMs = NO_TIME
+        backSinceMs = NO_TIME
         moved = false
         held = false
         slot = -1
@@ -110,14 +122,26 @@ internal class GestureEngine(
         }
 
         val along = abs(alongDp) < ALONG_TOLERANCE_DP
+        var shownAlong = alongDp
+        if (along && snapToZones) {
+            shownAlong = slotCenterDp
+        }
         if (depthDp <= selectDp) {
-            if (slot >= 0) {
-                slot = -1
-                held = false
-                out.add(GestureEvent.Deselected)
+            if (slot < 0) {
+                return out
             }
+            if (backSinceMs == NO_TIME) {
+                backSinceMs = timeMs
+            }
+            if (timeMs - backSinceMs > BACK_CANCEL_MS) {
+                out.add(forget())
+                return out
+            }
+            out.add(GestureEvent.Progress(depthDp, shownAlong))
+            holdUpdate(timeMs, out)
             return out
         }
+        backSinceMs = NO_TIME
 
         val wanted: Int
         if (along || slot < 0) {
@@ -136,13 +160,17 @@ internal class GestureEngine(
                 return out
             }
         }
-        var shownAlong = alongDp
-        if (along && snapToZones) {
-            shownAlong = slotCenterDp
-        }
         out.add(GestureEvent.Progress(depthDp, shownAlong))
         holdUpdate(timeMs, out)
         return out
+    }
+
+    private fun forget(): GestureEvent {
+        slot = -1
+        held = false
+        holdStartMs = NO_TIME
+        backSinceMs = NO_TIME
+        return GestureEvent.Deselected
     }
 
     private fun holdUpdate(timeMs: Long, out: MutableList<GestureEvent>) {
@@ -164,15 +192,25 @@ internal class GestureEngine(
             }
             return
         }
+        holdStartMs = NO_TIME
         if (held) {
             held = false
             out.add(GestureEvent.Unheld)
         }
     }
 
-    fun timer(timeMs: Long): List<GestureEvent> {
+    fun check(timeMs: Long): List<GestureEvent> {
         val out = ArrayList<GestureEvent>(1)
-        if (phase == Phase.Inward && slot >= 0 && !held) {
+        if (phase != Phase.Inward || slot < 0) {
+            return out
+        }
+        if (backSinceMs != NO_TIME) {
+            if (timeMs - backSinceMs > BACK_CANCEL_MS) {
+                out.add(forget())
+            }
+            return out
+        }
+        if (!held) {
             holdUpdate(timeMs, out)
         }
         return out
@@ -230,6 +268,8 @@ internal class GestureEngine(
         const val ALONG_TOLERANCE_DP = 56f
 
         const val HOLD_DIST_DP = 102f
+
+        const val BACK_CANCEL_MS = 300L
 
         const val NO_TIME = -1L
     }

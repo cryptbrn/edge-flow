@@ -76,6 +76,7 @@ fun LookScreen(viewModel: LookViewModel = hiltViewModel()) {
         FlowRow(
             modifier = Modifier.padding(top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = 3,
         ) {
             for (style in AnimationStyle.entries) {
                 FilterChip(
@@ -149,6 +150,11 @@ fun LookScreen(viewModel: LookViewModel = hiltViewModel()) {
             stringResource(R.string.vibration_title),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            stringResource(R.string.vibration_intro),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(
             modifier = Modifier.padding(top = 4.dp),

@@ -24,7 +24,7 @@ import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
 import id.my.cryptbrn.edgeflow.ui.feedback.ActionIcons
 import id.my.cryptbrn.edgeflow.ui.feedback.FeedbackView
 import id.my.cryptbrn.edgeflow.ui.feedback.GestureDriver
-import id.my.cryptbrn.edgeflow.ui.feedback.HoldTimer
+import id.my.cryptbrn.edgeflow.ui.feedback.GestureTimer
 
 @Composable
 internal fun TryBox(settings: AppSettings, trigger: TriggerConfig, icons: ActionIcons, modifier: Modifier) {
@@ -48,7 +48,7 @@ private class PreviewView(context: Context, private val icons: ActionIcons) : Fr
     private val feedback = FeedbackView(context)
     private val density = resources.displayMetrics.density
     private val slopDp = ViewConfiguration.get(context).scaledTouchSlop / density
-    private val holdTimer = HoldTimer(this) { events ->
+    private val gestureTimer = GestureTimer(this) { events ->
         deliver(events)
     }
     private val driver = GestureDriver(
@@ -95,17 +95,17 @@ private class PreviewView(context: Context, private val icons: ActionIcons) : Fr
         }
         if (action == MotionEvent.ACTION_MOVE && current.isTracking()) {
             deliver(current.move(depthOf(event), alongOf(event), 0, 0f, event.eventTime))
-            holdTimer.follow(current)
+            gestureTimer.follow(current)
             return true
         }
         if (action == MotionEvent.ACTION_UP) {
             engine = null
-            holdTimer.stop()
+            gestureTimer.stop()
             deliver(current.lift(depthOf(event), alongOf(event), 0, 0f, event.eventTime))
         }
         if (action == MotionEvent.ACTION_CANCEL) {
             engine = null
-            holdTimer.stop()
+            gestureTimer.stop()
             deliver(current.cancel())
         }
         return true

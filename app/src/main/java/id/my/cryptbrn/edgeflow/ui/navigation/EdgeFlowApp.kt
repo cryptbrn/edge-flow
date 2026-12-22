@@ -1,13 +1,14 @@
 package id.my.cryptbrn.edgeflow.ui.navigation
 
-import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -22,20 +24,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import id.my.cryptbrn.edgeflow.R
+import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.ui.about.AboutScreen
 import id.my.cryptbrn.edgeflow.ui.apps.AppsScreen
 import id.my.cryptbrn.edgeflow.ui.gestures.GesturesScreen
@@ -47,194 +49,152 @@ import id.my.cryptbrn.edgeflow.ui.trigger.TriggerScreen
 @Composable
 fun EdgeFlowApp() {
     val navController = rememberNavController()
-    val entry by navController.currentBackStackEntryAsState()
-    val tab = entry.shownTab()
 
-    Scaffold(
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Home,
         modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0.dp),
-        topBar = {
-            if (tab != null) {
-                TabTopBar(onOpenAbout = {
+        enterTransition = { PageIn },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { PageOut },
+    ) {
+        composable<Screen.Home> {
+            HomeScreen(
+                onOpenEdge = { edge ->
+                    navController.navigate(Screen.Trigger(edge))
+                },
+                onOpenAbout = {
                     navController.navigate(Screen.About)
-                })
-            }
-        },
-        bottomBar = {
-            if (tab != null) {
-                TabBar(
-                    selected = tab,
-                    onSelect = { picked ->
-                        navController.openTab(picked)
-                    },
-                )
-            }
-        },
-    ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = Screen.Gestures,
-            modifier = Modifier
-                .padding(padding)
-                .consumeWindowInsets(padding)
-                .imePadding(),
-            enterTransition = {
-                PageIn
-            },
-            exitTransition = {
-                ExitTransition.None
-            },
-            popEnterTransition = {
-                EnterTransition.None
-            },
-            popExitTransition = {
-                PageOut
-            },
-        ) {
-            tab<Screen.Gestures> {
-                GesturesScreen(
-                    onOpenEdge = { edge ->
-                        navController.navigate(Screen.Trigger(edge))
-                    },
-                )
-            }
-            tab<Screen.Apps> {
-                AppsScreen()
-            }
-            tab<Screen.Look> {
-                LookScreen()
-            }
-
-            composable<Screen.Trigger> { trigger ->
-                val edge = trigger.toRoute<Screen.Trigger>().edge
-                TriggerScreen(
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    onPickSlot = { zone, slot ->
-                        navController.navigate(Screen.ActionPicker(edge, zone, slot))
-                    },
-                )
-            }
-
-            composable<Screen.ActionPicker> { picker ->
-                val place = picker.toRoute<Screen.ActionPicker>()
-                ActionPickerScreen(
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    onChooseApp = {
-                        navController.navigate(Screen.AppPicker(place.edge, place.zone, place.slot))
-                    },
-                    onDone = {
-                        navController.leavePickers()
-                    },
-                )
-            }
-
-            composable<Screen.AppPicker> {
-                AppPickerScreen(
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    onDone = {
-                        navController.leavePickers()
-                    },
-                )
-            }
-
-            composable<Screen.About> {
-                AboutScreen(
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                )
-            }
+                },
+            )
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TabTopBar(onOpenAbout: () -> Unit) {
-    TopAppBar(
-        title = { Text(stringResource(R.string.app_name)) },
-        actions = {
-            IconButton(onClick = onOpenAbout) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_info),
-                    contentDescription = stringResource(R.string.about_title),
-                )
-            }
-        },
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {
-    NavigationBar {
-        for (tab in Tab.entries) {
-            NavigationBarItem(
-                selected = tab == selected,
-                onClick = {
-                    onSelect(tab)
+        composable<Screen.Trigger> { trigger ->
+            val edge = trigger.toRoute<Screen.Trigger>().edge
+            TriggerScreen(
+                onBack = {
+                    navController.popBackStack()
                 },
-                icon = {
-                    Icon(painter = painterResource(tab.icon), contentDescription = null)
+                onPickSlot = { zone, slot ->
+                    navController.navigate(Screen.ActionPicker(edge, zone, slot))
                 },
-                label = { Text(stringResource(tab.label)) },
+            )
+        }
+        composable<Screen.ActionPicker> { picker ->
+            val place = picker.toRoute<Screen.ActionPicker>()
+            ActionPickerScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onChooseApp = {
+                    navController.navigate(Screen.AppPicker(place.edge, place.zone, place.slot))
+                },
+                onDone = {
+                    navController.leavePickers()
+                },
+            )
+        }
+        composable<Screen.AppPicker> {
+            AppPickerScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onDone = {
+                    navController.leavePickers()
+                },
+            )
+        }
+        composable<Screen.About> {
+            AboutScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
             )
         }
     }
 }
 
-private inline fun <reified T : Any> NavGraphBuilder.tab(
-    noinline content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
-) {
-    composable<T>(
-        enterTransition = {
-            fadeIn(tween(MOVE_MS))
-        },
-        exitTransition = {
-            ExitTransition.None
-        },
-        popEnterTransition = {
-            EnterTransition.None
-        },
-        popExitTransition = {
-            ExitTransition.None
-        },
-        content = content,
-    )
-}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeScreen(onOpenEdge: (Edge) -> Unit, onOpenAbout: () -> Unit) {
+    var tab by rememberSaveable {
+        mutableStateOf(Tab.Gestures)
+    }
+    val tabStates = rememberSaveableStateHolder()
 
-private fun NavBackStackEntry?.shownTab(): Tab? {
-    val entry = this
-    if (entry == null) {
-        return null
-    }
-    val destination = entry.destination
-    if (destination.hasRoute<Screen.Gestures>()) {
-        return Tab.Gestures
-    }
-    if (destination.hasRoute<Screen.Apps>()) {
-        return Tab.Apps
-    }
-    if (destination.hasRoute<Screen.Look>()) {
-        return Tab.Look
-    }
-    return null
-}
-
-private fun NavHostController.openTab(tab: Tab) {
-    navigate(tab.screen) {
-        popUpTo(graph.id) {
-            inclusive = true
-            saveState = true
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    IconButton(onClick = onOpenAbout) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_info),
+                            contentDescription = stringResource(R.string.about_title),
+                        )
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                for (item in Tab.entries) {
+                    NavigationBarItem(
+                        selected = tab == item,
+                        onClick = {
+                            tab = item
+                        },
+                        icon = {
+                            Icon(painter = painterResource(item.icon), contentDescription = null)
+                        },
+                        label = { Text(stringResource(item.label)) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        AnimatedContent(
+            targetState = tab,
+            transitionSpec = {
+                val toTheRight = targetState.ordinal >= initialState.ordinal
+                var inFrom = 1
+                var outTo = -1
+                if (!toTheRight) {
+                    inFrom = -1
+                    outTo = 1
+                }
+                slideInHorizontally(tween(MOVE_MS)) { full ->
+                    full * inFrom
+                } togetherWith slideOutHorizontally(tween(MOVE_MS)) { full ->
+                    full * outTo / AWAY_SHARE
+                }
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding(),
+            label = "tabs",
+        ) { shown ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+            ) {
+                tabStates.SaveableStateProvider(shown.name) {
+                    if (shown == Tab.Gestures) {
+                        GesturesScreen(onOpenEdge = onOpenEdge)
+                    }
+                    if (shown == Tab.Apps) {
+                        AppsScreen()
+                    }
+                    if (shown == Tab.Look) {
+                        LookScreen()
+                    }
+                }
+            }
         }
-        launchSingleTop = true
-        restoreState = true
     }
 }
 
@@ -250,3 +210,4 @@ private val PageOut = slideOutHorizontally(tween(MOVE_MS)) { full ->
 }
 
 private const val MOVE_MS = 220
+private const val AWAY_SHARE = 4

@@ -124,12 +124,51 @@ class GestureEngineTest {
     }
 
     @Test
-    fun goingBackToTheEdgeDeselects() {
+    fun aFingerThatSpringsBackAndLiftsAtOnceStillRunsTheAction() {
         val engine = engine()
         selected(engine)
-        assertEquals(listOf(GestureEvent.Deselected), move(engine, 20f, 0f, 1100))
+        move(engine, 80f, 0f, 1100)
+        assertEquals(listOf(GestureEvent.Progress(20f, slotCenter)), move(engine, 20f, 0f, 1200))
+        assertEquals(slot, engine.slot)
+        assertEquals(listOf(GestureEvent.Release(slot, held = false)), lift(engine, 1250))
+    }
+
+    @Test
+    fun restingAtTheEdgeCallsTheSwipeOff() {
+        val engine = engine()
+        selected(engine)
+        move(engine, 80f, 0f, 1100)
+        assertEquals(listOf(GestureEvent.Progress(5f, slotCenter)), move(engine, 5f, 0f, 1200))
+        assertEquals(1200L + GestureEngine.BACK_CANCEL_MS + 1, engine.checkAt())
+        assertEquals(emptyList<GestureEvent>(), engine.check(1200L + GestureEngine.BACK_CANCEL_MS))
+        assertEquals(listOf(GestureEvent.Deselected), engine.check(1201L + GestureEngine.BACK_CANCEL_MS))
         assertEquals(-1, engine.slot)
-        assertEquals(listOf(GestureEvent.Cancelled), lift(engine, 1200))
+        assertEquals(GestureEngine.NO_TIME, engine.checkAt())
+        assertEquals(listOf(GestureEvent.Cancelled), lift(engine, 2000))
+    }
+
+    @Test
+    fun goingInAgainAfterSpringingBackKeepsTheSwipe() {
+        val engine = engine()
+        selected(engine)
+        move(engine, 80f, 0f, 1100)
+        move(engine, 5f, 0f, 1200)
+        move(engine, 60f, 0f, 1250)
+        assertEquals(emptyList<GestureEvent>(), engine.check(1600))
+        assertEquals(GestureEngine.NO_TIME, engine.checkAt())
+        assertEquals(listOf(GestureEvent.Release(slot, held = false)), lift(engine, 1700))
+    }
+
+    @Test
+    fun comingBackToTheEdgeCallsTheHoldOffButNotTheSwipe() {
+        val engine = engine()
+        selected(engine)
+        move(engine, 110f, 0f, 1100)
+        move(engine, 111f, 0f, 1260)
+        assertTrue(engine.held)
+        assertEquals(listOf(GestureEvent.Progress(10f, slotCenter), GestureEvent.Unheld), move(engine, 10f, 0f, 1300))
+        assertFalse(engine.held)
+        assertEquals(listOf(GestureEvent.Release(slot, held = false)), lift(engine, 1330))
     }
 
     @Test
@@ -152,10 +191,10 @@ class GestureEngineTest {
         val engine = engine()
         selected(engine)
         move(engine, 110f, 0f, 1100)
-        assertEquals(1100L + holdMs + 1, engine.holdCheckAt())
-        assertEquals(emptyList<GestureEvent>(), engine.timer(1100L + holdMs))
-        assertEquals(listOf(GestureEvent.Held), engine.timer(1100L + holdMs + 2))
-        assertEquals(GestureEngine.NO_TIME, engine.holdCheckAt())
+        assertEquals(1100L + holdMs + 1, engine.checkAt())
+        assertEquals(emptyList<GestureEvent>(), engine.check(1100L + holdMs))
+        assertEquals(listOf(GestureEvent.Held), engine.check(1100L + holdMs + 2))
+        assertEquals(GestureEngine.NO_TIME, engine.checkAt())
     }
 
     @Test
@@ -164,7 +203,7 @@ class GestureEngineTest {
         selected(engine)
         move(engine, 110f, 0f, 1100)
         assertEquals(listOf(GestureEvent.Progress(60f, slotCenter)), move(engine, 60f, 0f, 1120))
-        assertEquals(emptyList<GestureEvent>(), engine.timer(5000))
+        assertEquals(emptyList<GestureEvent>(), engine.check(5000))
         assertEquals(listOf(GestureEvent.Release(slot, held = false)), lift(engine, 5100))
     }
 
@@ -173,8 +212,8 @@ class GestureEngineTest {
         val engine = engine(hasHold = false)
         selected(engine)
         move(engine, 110f, 0f, 1100)
-        assertEquals(GestureEngine.NO_TIME, engine.holdCheckAt())
-        assertEquals(emptyList<GestureEvent>(), engine.timer(5000))
+        assertEquals(GestureEngine.NO_TIME, engine.checkAt())
+        assertEquals(emptyList<GestureEvent>(), engine.check(5000))
         assertEquals(listOf(GestureEvent.Release(slot, held = false)), lift(engine, 5100))
     }
 

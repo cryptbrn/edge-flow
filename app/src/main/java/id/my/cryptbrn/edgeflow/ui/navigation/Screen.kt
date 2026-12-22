@@ -9,13 +9,7 @@ import kotlinx.serialization.Serializable
 
 sealed interface Screen {
     @Serializable
-    data object Gestures : Screen
-
-    @Serializable
-    data object Apps : Screen
-
-    @Serializable
-    data object Look : Screen
+    data object Home : Screen
 
     @Serializable
     data class Trigger(val edge: Edge) : Screen
@@ -30,8 +24,8 @@ sealed interface Screen {
     data object About : Screen
 }
 
-enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int, val screen: Screen) {
-    Gestures(R.string.tab_gestures, R.drawable.ic_action_toggle, Screen.Gestures),
-    Apps(R.string.tab_apps, R.drawable.ic_action_app, Screen.Apps),
-    Look(R.string.tab_look, R.drawable.ic_look, Screen.Look),
+enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
+    Gestures(R.string.tab_gestures, R.drawable.ic_action_toggle),
+    Apps(R.string.tab_apps, R.drawable.ic_action_app),
+    Look(R.string.tab_look, R.drawable.ic_look),
 }

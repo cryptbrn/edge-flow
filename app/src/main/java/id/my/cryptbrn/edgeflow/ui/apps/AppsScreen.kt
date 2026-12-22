@@ -10,14 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -93,7 +91,7 @@ fun AppsScreen(viewModel: AppsViewModel = hiltViewModel()) {
         item {
             SectionTitle(R.string.per_app_section)
             SectionIntro(R.string.per_app_intro)
-            RuleModeButtons(
+            RuleModeList(
                 selected = settings.appRuleMode,
                 onSelect = { mode ->
                     viewModel.onSettingsChange { current ->
@@ -154,29 +152,33 @@ private fun Set<String>.withApp(packageName: String, ticked: Boolean): Set<Strin
 }
 
 @Composable
-private fun RuleModeButtons(selected: AppRuleMode, onSelect: (AppRuleMode) -> Unit) {
-    val modes = AppRuleMode.entries
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp),
-    ) {
-        for ((index, mode) in modes.withIndex()) {
-            SegmentedButton(
-                selected = selected == mode,
-                onClick = {
-                    onSelect(mode)
-                },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                label = {
-                    Text(
-                        stringResource(mode.label),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 2,
-                        textAlign = TextAlign.Center,
+private fun RuleModeList(selected: AppRuleMode, onSelect: (AppRuleMode) -> Unit) {
+    Column(Modifier.padding(top = 4.dp)) {
+        for (mode in AppRuleMode.entries) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(
+                        selected = selected == mode,
+                        role = Role.RadioButton,
+                        onClick = {
+                            onSelect(mode)
+                        },
                     )
-                },
-            )
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = selected == mode, onClick = null)
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(stringResource(mode.label), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(mode.summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

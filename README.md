@@ -13,7 +13,8 @@ workarounds.
 - Each edge of the screen, bottom, left, right and top, is one trigger. A trigger covers a part
   of its edge and is split into up to four zones.
 - Swiping inwards from a zone runs its quick action. Swiping a long way inwards and pausing runs
-  its hold action.
+  its hold action. A finger that springs back towards the edge on its way up still counts; to call
+  a swipe off, slide back to the edge and stay there a moment.
 - Sliding along the edge, up and down on the sides or left and right on the top and bottom,
   runs two more actions.
 - A tap that stays at the edge goes through to the app below, so nothing at the very edge is lost.
@@ -82,6 +83,10 @@ shade at the top. The app stays out of their way rather than fighting them:
 - The strips on the left and the right ask Android to leave their touches alone. Android honours
   that for the 200dp nearest the bottom corner of the screen, and takes the back gesture above
   that. The side zones sit low by default, where a thumb rests, so they work there.
+
+The zones on the left and the right reach 24dp inwards by default, twice as far as the top and
+the bottom: a thumb coming off a side edge lands further in than the eye would guess. How far is
+a setting of each edge.
 
 The strips follow the phone being turned, and step aside for the keyboard, the camera cutout and
 a navigation bar on the side of the screen in landscape.
@@ -153,7 +158,7 @@ properties file are ignored by git.
 ./gradlew testDebugUnitTest
 ```
 
-Sixty-six tests pin down the parts that must not drift: the rules of a swipe (when a zone is
+Seventy tests pin down the parts that must not drift: the rules of a swipe (when a zone is
 selected, when the hold action is armed, what lifting the finger runs), where the zones go on
 every edge, when the gestures pause, how a stored document reads back (older, unknown and broken
 alike), and that every change made through the repository arrives, also when changes come at the
@@ -197,7 +202,7 @@ of how it behaves; it contains none of its code or assets.
 | `.../service/` | `GestureService`, the accessibility service, with `ActionExecutor`; `ToggleTile` for Quick Settings |
 | `.../service/overlay/` | The windows: `OverlayController` runs them, `TriggerOverlay` is the strip of an edge, `ScreenProbe` with `KeyboardWatch` measures the screen, `TapReplay` hands a lost touch to the app below, `GestureTone` does the sound and the vibration |
 | `.../ui/feedback/` | The shape a gesture draws: `FeedbackView` with `GestureDriver`, `Spring` and `HoldTimer`, and `ActionIcons`. The overlays and the "Try it" box share it |
-| `.../ui/navigation/` | `Screen`: where the user can be; `EdgeFlowApp`: the navigation, the tabs and the app bar |
+| `.../ui/navigation/` | `Screen`: where the user can be; `EdgeFlowApp`: the navigation, and the home screen with its three tabs, which slide into each other |
 | `.../ui/gestures/`, `trigger/`, `picker/`, `apps/`, `look/`, `about/` | One package per screen. Each has its `Screen`, its `ViewModel`, and the `UiState` the screen is drawn from |
 | `.../ui/components/`, `.../ui/theme/` | The pieces more than one screen uses, and the colours |
 | `.../di/` | Where Hilt is told what sits behind what |

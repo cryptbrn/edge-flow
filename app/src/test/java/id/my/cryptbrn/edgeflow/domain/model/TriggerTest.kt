@@ -69,6 +69,15 @@ class TriggerTest {
     }
 
     @Test
+    fun aZoneWithoutADepthOfItsOwnTakesTheDefaultOfItsEdge() {
+        assertEquals(24, TriggerConfig(edge = Edge.Left).depth)
+        assertEquals(24, TriggerConfig(edge = Edge.Right).depth)
+        assertEquals(12, TriggerConfig(edge = Edge.Bottom).depth)
+        assertEquals(12, TriggerConfig(edge = Edge.Top).depth)
+        assertEquals(30, TriggerConfig(edge = Edge.Left, thickness = 30).depth)
+    }
+
+    @Test
     fun aTriggerWithNothingAssignedDoesNothing() {
         assertFalse(TriggerConfig(edge = Edge.Top).hasAction())
         assertFalse(TriggerConfig(edge = Edge.Top, swipeStart = ActionSpec(Action.None)).hasAction())

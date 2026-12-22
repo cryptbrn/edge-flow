@@ -19,7 +19,7 @@ fun EdgeGlyph(edge: Edge, active: Boolean, modifier: Modifier = Modifier) {
     if (active) {
         zone = MaterialTheme.colorScheme.primary
     }
-    Canvas(modifier.size(GLYPH_SIZE)) {
+    Canvas(modifier.size(GLYPH_WIDTH, GLYPH_HEIGHT)) {
         val inset = 3.dp.toPx()
         val radius = 5.dp.toPx()
         val bodyWidth = size.width - inset * 2
@@ -32,7 +32,7 @@ fun EdgeGlyph(edge: Edge, active: Boolean, modifier: Modifier = Modifier) {
             style = Stroke(1.5.dp.toPx()),
         )
         val bar = 3.dp.toPx()
-        val margin = 7.dp.toPx()
+        val margin = 4.dp.toPx()
         if (edge == Edge.Bottom || edge == Edge.Top) {
             var y = inset + bodyHeight - bar
             if (edge == Edge.Top) {
@@ -59,4 +59,5 @@ fun EdgeGlyph(edge: Edge, active: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-private val GLYPH_SIZE = 36.dp
+private val GLYPH_WIDTH = 24.dp
+private val GLYPH_HEIGHT = 36.dp
