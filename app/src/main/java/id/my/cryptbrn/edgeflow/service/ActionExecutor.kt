@@ -15,10 +15,10 @@ import android.provider.Settings
 import android.util.Log
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.domain.model.Action
 import id.my.cryptbrn.edgeflow.domain.model.ActionSpec
-import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class ActionExecutor(
     private val service: AccessibilityService,
@@ -141,7 +141,10 @@ internal class ActionExecutor(
         if (service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)) {
             return true
         }
-        Log.w(LOG_TAG, "The phone has no split-screen action for services, trying a swipe with three fingers")
+        Log.w(
+            LOG_TAG,
+            "The phone has no split-screen action for services, trying a swipe with three fingers",
+        )
         return swipeUpWithThreeFingers()
     }
 
@@ -170,7 +173,11 @@ internal class ActionExecutor(
 
     private fun showVolumePanel() {
         val audio = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+        audio.adjustStreamVolume(
+            AudioManager.STREAM_MUSIC,
+            AudioManager.ADJUST_SAME,
+            AudioManager.FLAG_SHOW_UI,
+        )
     }
 
     private fun launchPackage(pkg: String): Boolean {

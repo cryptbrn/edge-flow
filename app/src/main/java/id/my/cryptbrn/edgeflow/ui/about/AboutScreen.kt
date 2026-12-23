@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.ui.components.PageTopBar
 import id.my.cryptbrn.edgeflow.ui.components.SectionTitle
-import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.ui.components.openSettings
 
 @Composable
@@ -115,7 +115,10 @@ fun AboutScreen(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel())
 
             SectionTitle(R.string.about_developer_title)
             Text(
-                stringResource(R.string.about_developer_name, stringResource(R.string.developer_name)),
+                stringResource(
+                    R.string.about_developer_name,
+                    stringResource(R.string.developer_name),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -174,7 +177,7 @@ private fun TextLink(url: String, label: String) {
                             Log.d(LOG_TAG, "Could not open $url")
                         }
                     },
-                )
+                ),
             ) {
                 append(label)
             }
@@ -192,4 +195,5 @@ private fun BulletLine(text: String) {
     }
 }
 
-private val HOW_IT_WORKS = listOf(R.string.about_how_1, R.string.about_how_2, R.string.about_how_3, R.string.about_how_4)
+private val HOW_IT_WORKS =
+    listOf(R.string.about_how_1, R.string.about_how_2, R.string.about_how_3, R.string.about_how_4)

@@ -13,8 +13,8 @@ import android.view.Gravity
 import android.view.Surface
 import android.view.View
 import android.view.WindowManager
-import id.my.cryptbrn.edgeflow.domain.gesture.DisplaySize
 import id.my.cryptbrn.edgeflow.LOG_TAG
+import id.my.cryptbrn.edgeflow.domain.gesture.DisplaySize
 
 internal class OverlayWindows(private val context: Context) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -34,7 +34,8 @@ internal class OverlayWindows(private val context: Context) {
         val mode = display.mode
         var width = mode.physicalWidth
         var height = mode.physicalHeight
-        val sideways = display.rotation == Surface.ROTATION_90 || display.rotation == Surface.ROTATION_270
+        val sideways =
+            display.rotation == Surface.ROTATION_90 || display.rotation == Surface.ROTATION_270
         if (sideways) {
             val turned = width
             width = height
@@ -116,7 +117,6 @@ internal class OverlayWindows(private val context: Context) {
         try {
             windowManager.updateViewLayout(view, params)
         } catch (e: IllegalArgumentException) {
-
         }
     }
 
@@ -124,7 +124,6 @@ internal class OverlayWindows(private val context: Context) {
         try {
             windowManager.removeViewImmediate(view)
         } catch (e: IllegalArgumentException) {
-
         }
     }
 }

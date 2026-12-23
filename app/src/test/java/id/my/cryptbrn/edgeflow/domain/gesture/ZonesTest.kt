@@ -30,7 +30,11 @@ class ZonesTest {
                     assertTrue("$edge $location $size", rect.right <= area.right)
                     assertTrue("$edge $location $size", rect.bottom <= screen.height)
                     if (edge == Edge.Bottom) {
-                        assertEquals("$edge $location $size", Zones.bottomEdge(screen, trigger), rect.bottom)
+                        assertEquals(
+                            "$edge $location $size",
+                            Zones.bottomEdge(screen, trigger),
+                            rect.bottom,
+                        )
                     }
                     if (edge == Edge.Top) {
                         assertEquals("$edge $location $size", area.top, rect.top)
@@ -51,11 +55,20 @@ class ZonesTest {
         val left = TriggerConfig(edge = Edge.Left, size = Zones.MIN_SIZE)
         val reach = Zones.reachableArea(screen)
         assertEquals(reach.top, Zones.zoneRect(Edge.Left, left.copy(location = 0), screen).top)
-        assertEquals(reach.bottom, Zones.zoneRect(Edge.Left, left.copy(location = 100), screen).bottom)
+        assertEquals(
+            reach.bottom,
+            Zones.zoneRect(Edge.Left, left.copy(location = 100), screen).bottom,
+        )
 
         val bottom = TriggerConfig(edge = Edge.Bottom, size = Zones.MIN_SIZE)
-        assertEquals(reach.left, Zones.zoneRect(Edge.Bottom, bottom.copy(location = 0), screen).left)
-        assertEquals(reach.right, Zones.zoneRect(Edge.Bottom, bottom.copy(location = 100), screen).right)
+        assertEquals(
+            reach.left,
+            Zones.zoneRect(Edge.Bottom, bottom.copy(location = 0), screen).left,
+        )
+        assertEquals(
+            reach.right,
+            Zones.zoneRect(Edge.Bottom, bottom.copy(location = 100), screen).right,
+        )
     }
 
     @Test
@@ -67,7 +80,10 @@ class ZonesTest {
                 assertEquals(screen.width - screen.dp(Zones.SIDE_MARGIN_DP), rect.right)
             } else {
                 assertEquals(screen.clear.top + screen.dp(Zones.BAR_MARGIN_DP), rect.top)
-                assertEquals(screen.height - screen.clear.bottom - screen.dp(Zones.BAR_MARGIN_DP), rect.bottom)
+                assertEquals(
+                    screen.height - screen.clear.bottom - screen.dp(Zones.BAR_MARGIN_DP),
+                    rect.bottom,
+                )
             }
         }
     }
@@ -82,9 +98,16 @@ class ZonesTest {
     @Test
     fun withGesturesOrOnRequestTheBottomStripStaysAboveTheBand() {
         val gestures = screen.copy(gestureNavigation = true)
-        assertEquals(2436 - 126, Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), gestures).bottom)
+        assertEquals(
+            2436 - 126,
+            Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom), gestures).bottom,
+        )
 
-        val raised = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom, coverBar = false), screen)
+        val raised = Zones.zoneRect(
+            Edge.Bottom,
+            TriggerConfig(edge = Edge.Bottom, coverBar = false),
+            screen,
+        )
         assertEquals(2436 - 126, raised.bottom)
     }
 
@@ -93,7 +116,10 @@ class ZonesTest {
         val topBand = screen.copy(clear = Edges(top = 160))
         assertEquals(160, Zones.zoneRect(Edge.Top, TriggerConfig(edge = Edge.Top), topBand).top)
         val sideBar = screen.copy(clear = Edges(right = 126))
-        assertEquals(1080 - 126, Zones.zoneRect(Edge.Right, TriggerConfig(edge = Edge.Right), sideBar).right)
+        assertEquals(
+            1080 - 126,
+            Zones.zoneRect(Edge.Right, TriggerConfig(edge = Edge.Right), sideBar).right,
+        )
     }
 
     @Test
@@ -103,7 +129,11 @@ class ZonesTest {
         assertEquals(2436, bottom.bottom)
         assertEquals(screen.dp(12f), bottom.height)
 
-        val aboveTheBar = Zones.zoneRect(Edge.Bottom, TriggerConfig(edge = Edge.Bottom, coverBar = false), withKeyboard)
+        val aboveTheBar = Zones.zoneRect(
+            Edge.Bottom,
+            TriggerConfig(edge = Edge.Bottom, coverBar = false),
+            withKeyboard,
+        )
         assertEquals(2436 - 126, aboveTheBar.bottom)
         val left = Zones.zoneRect(Edge.Left, TriggerConfig(edge = Edge.Left), withKeyboard)
         assertEquals(1400 - screen.dp(Zones.BAR_MARGIN_DP), left.bottom)
@@ -112,7 +142,11 @@ class ZonesTest {
     @Test
     fun theThicknessSetsHowFarTheZoneReachesInwards() {
         val thin = Zones.zoneRect(Edge.Left, TriggerConfig(edge = Edge.Left, thickness = 4), screen)
-        val thick = Zones.zoneRect(Edge.Left, TriggerConfig(edge = Edge.Left, thickness = 36), screen)
+        val thick = Zones.zoneRect(
+            Edge.Left,
+            TriggerConfig(edge = Edge.Left, thickness = 36),
+            screen,
+        )
         assertEquals(12, thin.width)
         assertEquals(108, thick.width)
     }
@@ -156,6 +190,13 @@ class ClearEdgesTest {
     @Test
     fun aFullScreenAppShowsAsNothingAtTheTop() {
         assertFalse(Edges(top = 144).isFullScreen())
-        assertTrue(clearEdges(Edges.NONE, Edges(bottom = 36), Edges(bottom = 36), barOnSides = false).isFullScreen())
+        assertTrue(
+            clearEdges(
+                Edges.NONE,
+                Edges(bottom = 36),
+                Edges(bottom = 36),
+                barOnSides = false,
+            ).isFullScreen(),
+        )
     }
 }

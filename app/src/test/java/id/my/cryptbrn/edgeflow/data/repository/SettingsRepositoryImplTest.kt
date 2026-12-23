@@ -10,6 +10,8 @@ import id.my.cryptbrn.edgeflow.domain.model.AppSettings
 import id.my.cryptbrn.edgeflow.domain.model.Defaults
 import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.Slot
+import java.io.File
+import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,8 +26,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class SettingsRepositoryImplTest {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -98,7 +98,12 @@ class SettingsRepositoryImplTest {
     @Test
     fun anActionGoesIntoItsSlotAndNowhereElse() {
         runBlocking {
-            repository.setAction(Edge.Bottom, zone = 1, slot = Slot.Hold, spec = ActionSpec(Action.Recents))
+            repository.setAction(
+                Edge.Bottom,
+                zone = 1,
+                slot = Slot.Hold,
+                spec = ActionSpec(Action.Recents),
+            )
         }
         val bottom = stored().trigger(Edge.Bottom)
         assertEquals(ActionSpec(Action.Home), bottom.segments[1].quick)
@@ -109,7 +114,12 @@ class SettingsRepositoryImplTest {
     @Test
     fun anActionForAZoneThatDoesNotExistIsLeftAlone() {
         runBlocking {
-            repository.setAction(Edge.Bottom, zone = 7, slot = Slot.Quick, spec = ActionSpec(Action.Recents))
+            repository.setAction(
+                Edge.Bottom,
+                zone = 7,
+                slot = Slot.Quick,
+                spec = ActionSpec(Action.Recents),
+            )
         }
         assertEquals(Defaults.trigger(Edge.Bottom), stored().trigger(Edge.Bottom))
     }

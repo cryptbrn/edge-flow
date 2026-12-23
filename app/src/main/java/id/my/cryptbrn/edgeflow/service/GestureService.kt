@@ -14,6 +14,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.domain.model.Action
 import id.my.cryptbrn.edgeflow.domain.model.ActionSpec
@@ -24,11 +25,10 @@ import id.my.cryptbrn.edgeflow.domain.rules.foregroundPackageOf
 import id.my.cryptbrn.edgeflow.service.overlay.OverlayController
 import id.my.cryptbrn.edgeflow.service.overlay.OverlayHost
 import id.my.cryptbrn.edgeflow.ui.feedback.ActionIcons
-import id.my.cryptbrn.edgeflow.LOG_TAG
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class GestureService : AccessibilityService(), OverlayHost {
@@ -95,7 +95,6 @@ class GestureService : AccessibilityService(), OverlayHost {
     }
 
     override fun onInterrupt() {
-
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -113,7 +112,6 @@ class GestureService : AccessibilityService(), OverlayHost {
         try {
             unregisterReceiver(screenReceiver)
         } catch (e: IllegalArgumentException) {
-
         }
         super.onDestroy()
     }
@@ -131,7 +129,10 @@ class GestureService : AccessibilityService(), OverlayHost {
         executor.perform(spec)
     }
 
-    override fun replayGesture(gesture: GestureDescription, callback: AccessibilityService.GestureResultCallback): Boolean {
+    override fun replayGesture(
+        gesture: GestureDescription,
+        callback: AccessibilityService.GestureResultCallback,
+    ): Boolean {
         return dispatchGesture(gesture, callback, null)
     }
 
@@ -168,11 +169,15 @@ class GestureService : AccessibilityService(), OverlayHost {
         filter.addAction(Intent.ACTION_SCREEN_OFF)
         filter.addAction(Intent.ACTION_SCREEN_ON)
         filter.addAction(Intent.ACTION_USER_PRESENT)
-        ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(
+            this,
+            screenReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 
     private fun loadKeyboards() {
-
         val keyboards = getSystemService(InputMethodManager::class.java).enabledInputMethodList
         for (keyboard in keyboards) {
             keyboardPackages.add(keyboard.packageName)

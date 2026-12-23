@@ -63,7 +63,8 @@ fun LookScreen(viewModel: LookViewModel = hiltViewModel()) {
     var picking by rememberSaveable {
         mutableStateOf(ColorSlot.None)
     }
-    val hasShape = settings.animation != AnimationStyle.None && settings.animation != AnimationStyle.Icon
+    val hasShape =
+        settings.animation != AnimationStyle.None && settings.animation != AnimationStyle.Icon
 
     Column(
         modifier = Modifier

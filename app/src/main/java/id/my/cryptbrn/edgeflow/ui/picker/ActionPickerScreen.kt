@@ -23,7 +23,13 @@ private data class ActionGroup(val title: Int, val actions: List<Action>)
 private val groups = listOf(
     ActionGroup(
         title = R.string.group_navigation,
-        actions = listOf(Action.Home, Action.Back, Action.Recents, Action.PreviousApp, Action.QuickSwitch),
+        actions = listOf(
+            Action.Home,
+            Action.Back,
+            Action.Recents,
+            Action.PreviousApp,
+            Action.QuickSwitch,
+        ),
     ),
     ActionGroup(
         title = R.string.group_system,
@@ -41,14 +47,20 @@ private val groups = listOf(
     ),
     ActionGroup(
         title = R.string.group_apps,
-        actions = listOf(Action.OpenApp, Action.Assistant, Action.VoiceAssistant, Action.VoiceSearch, Action.ToggleGestures),
+        actions = listOf(
+            Action.OpenApp,
+            Action.Assistant,
+            Action.VoiceAssistant,
+            Action.VoiceSearch,
+            Action.ToggleGestures,
+        ),
     ),
 )
 
 @Composable
 fun ActionPickerScreen(
-        onChooseApp: () -> Unit,
-        onDone: () -> Unit,
+    onChooseApp: () -> Unit,
+    onDone: () -> Unit,
     onBack: () -> Unit,
     viewModel: ActionPickerViewModel = hiltViewModel(),
 ) {

@@ -10,7 +10,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AppIcons @Inject constructor(@ApplicationContext private val context: Context) {
+class AppIcons @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
     private val size = context.resources.getDimensionPixelSize(android.R.dimen.app_icon_size)
     private val cache = HashMap<String, Bitmap>()
 

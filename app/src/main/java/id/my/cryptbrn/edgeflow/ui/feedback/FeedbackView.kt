@@ -368,7 +368,14 @@ internal class FeedbackView(context: Context) : View(context) {
         }
     }
 
-    private fun drawIcon(canvas: Canvas, icon: Drawable?, cx: Float, cy: Float, side: Float, alpha: Float) {
+    private fun drawIcon(
+        canvas: Canvas,
+        icon: Drawable?,
+        cx: Float,
+        cy: Float,
+        side: Float,
+        alpha: Float,
+    ) {
         if (icon == null || alpha < 0.01f) {
             return
         }
@@ -390,8 +397,10 @@ internal class FeedbackView(context: Context) : View(context) {
     }
 
     private fun outlineColor(): Int {
-        val luma = (0.299f * Color.red(primaryColor) + 0.587f * Color.green(primaryColor)
-            + 0.114f * Color.blue(primaryColor)) / 255f
+        val luma = (
+            0.299f * Color.red(primaryColor) + 0.587f * Color.green(primaryColor) +
+                0.114f * Color.blue(primaryColor)
+        ) / 255f
         if (luma < 0.5f) {
             return 0x1AFFFFFF
         }

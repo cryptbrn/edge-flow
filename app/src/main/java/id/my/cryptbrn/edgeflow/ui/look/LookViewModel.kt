@@ -8,25 +8,26 @@ import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.ui.UI_STOP_TIMEOUT_MS
 import id.my.cryptbrn.edgeflow.ui.feedback.ActionIcons
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class LookViewModel @Inject constructor(
     private val settings: SettingsRepository,
-        val actionIcons: ActionIcons,
+    val actionIcons: ActionIcons,
 ) : ViewModel() {
-    val uiState: StateFlow<LookUiState> = settings.config.map { config ->
-        LookUiState(
-            loading = false,
-            settings = config.settings,
-            trigger = config.trigger(Edge.Bottom),
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STOP_TIMEOUT_MS), LookUiState())
+    val uiState: StateFlow<LookUiState> = settings.config
+        .map { config ->
+            LookUiState(
+                loading = false,
+                settings = config.settings,
+                trigger = config.trigger(Edge.Bottom),
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STOP_TIMEOUT_MS), LookUiState())
 
     fun onSettingsChange(change: (AppSettings) -> AppSettings) {
         viewModelScope.launch {

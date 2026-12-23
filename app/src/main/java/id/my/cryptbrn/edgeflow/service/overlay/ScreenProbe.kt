@@ -7,10 +7,10 @@ import android.util.Log
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.domain.gesture.Edges
 import id.my.cryptbrn.edgeflow.domain.gesture.ScreenInfo
 import id.my.cryptbrn.edgeflow.domain.gesture.clearEdges
-import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class ScreenProbe(
     private val context: Context,
@@ -27,7 +27,6 @@ internal class ScreenProbe(
     private var keyboard = Keyboard()
 
     fun screen(): ScreenInfo {
-
         val size = windows.displaySize()
         var keyboardTop = size.height
         if (keyboard.open) {
@@ -106,7 +105,12 @@ internal class ScreenProbe(
     }
 
     private fun edgesOf(insets: Insets): Edges {
-        return Edges(top = insets.top, left = insets.left, right = insets.right, bottom = insets.bottom)
+        return Edges(
+            top = insets.top,
+            left = insets.left,
+            right = insets.right,
+            bottom = insets.bottom,
+        )
     }
 
     @Suppress("DEPRECATION")

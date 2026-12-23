@@ -14,7 +14,6 @@ import id.my.cryptbrn.edgeflow.domain.repository.SystemStateRepository
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
-
     @Binds
     abstract fun bindSettingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
 

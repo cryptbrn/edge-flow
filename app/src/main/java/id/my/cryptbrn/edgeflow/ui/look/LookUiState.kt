@@ -6,8 +6,7 @@ import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
 
 data class LookUiState(
-        val loading: Boolean = true,
+    val loading: Boolean = true,
     val settings: AppSettings = AppSettings(),
-
-        val trigger: TriggerConfig = Defaults.trigger(Edge.Bottom),
+    val trigger: TriggerConfig = Defaults.trigger(Edge.Bottom),
 )

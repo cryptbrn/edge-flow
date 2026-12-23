@@ -10,13 +10,13 @@ import id.my.cryptbrn.edgeflow.domain.model.Defaults
 import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.Segment
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.fail
 import org.junit.Test
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 
 class ConfigSerializerTest {
     @Test
@@ -69,7 +69,10 @@ class ConfigSerializerTest {
                 "triggers": {
                     "Bottom": {
                         "edge": "Bottom", "size": 90,
-                        "segments": [{"quick": {"action": "Teleport"}, "hold": {"action": "OpenApp", "data": "id.bank.app"}}]
+                        "segments": [{
+                            "quick": {"action": "Teleport"},
+                            "hold": {"action": "OpenApp", "data": "id.bank.app"}
+                        }]
                     }
                 }
             }""",
@@ -89,11 +92,10 @@ class ConfigSerializerTest {
 
     @Test
     fun aDocumentThatCannotBeReadIsReportedAsCorrupt() {
-    try {
+        try {
             read("""{"settings": {"scale": "big"}""")
             fail("A broken document must not read as settings")
         } catch (e: CorruptionException) {
-
         }
     }
 
@@ -105,7 +107,7 @@ class ConfigSerializerTest {
         }
     }
 
-        private fun read(document: String): AppConfig {
+    private fun read(document: String): AppConfig {
         return runBlocking {
             ConfigSerializer.readFrom(ByteArrayInputStream(document.toByteArray()))
         }

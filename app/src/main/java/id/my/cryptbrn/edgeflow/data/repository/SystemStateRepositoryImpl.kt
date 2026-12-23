@@ -26,17 +26,19 @@ class SystemStateRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     @GestureServiceComponent private val service: ComponentName,
 ) : SystemStateRepository {
-
-    override val serviceEnabled: Flow<Boolean> = observeSetting(Settings.Secure.getUriFor(ENABLED_SERVICES)) {
-        isServiceEnabled()
-    }
+    override val serviceEnabled: Flow<Boolean> =
+        observeSetting(Settings.Secure.getUriFor(ENABLED_SERVICES)) {
+            isServiceEnabled()
+        }
 
     override fun isServiceEnabled(): Boolean {
         val manager = context.getSystemService(AccessibilityManager::class.java)
         if (manager == null) {
             return false
         }
-        val enabled = manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+        val enabled = manager.getEnabledAccessibilityServiceList(
+            AccessibilityServiceInfo.FEEDBACK_ALL_MASK,
+        )
         for (info in enabled) {
             val resolved = info.resolveInfo
             if (resolved == null || resolved.serviceInfo == null) {
@@ -51,7 +53,11 @@ class SystemStateRepositoryImpl @Inject constructor(
     }
 
     override fun isGestureNavigation(): Boolean {
-        val mode = Settings.Secure.getInt(context.contentResolver, NAVIGATION_MODE, NAVIGATION_GESTURES)
+        val mode = Settings.Secure.getInt(
+            context.contentResolver,
+            NAVIGATION_MODE,
+            NAVIGATION_GESTURES,
+        )
         return mode == NAVIGATION_GESTURES
     }
 
@@ -77,7 +83,8 @@ class SystemStateRepositoryImpl @Inject constructor(
         if (needed == null || needed.isEmpty()) {
             return true
         }
-        return context.checkPermission(needed, Process.myPid(), Process.myUid()) == PackageManager.PERMISSION_GRANTED
+        return context.checkPermission(needed, Process.myPid(), Process.myUid()) ==
+            PackageManager.PERMISSION_GRANTED
     }
 
     private fun observeSetting(uri: Uri, read: () -> Boolean): Flow<Boolean> {

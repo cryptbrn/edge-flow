@@ -74,7 +74,10 @@ internal class TapReplay(
         } catch (e: Exception) {
             Log.w(LOG_TAG, "Could not hand the touch to the app below", e)
         }
-        Log.d(LOG_TAG, "Handed a ${duration} ms touch at ($x, $y) to the app below: accepted=$accepted")
+        Log.d(
+            LOG_TAG,
+            "Handed a $duration ms touch at ($x, $y) to the app below: accepted=$accepted",
+        )
         if (!accepted) {
             end()
             return
@@ -143,7 +146,11 @@ internal class TapReplay(
         return GestureDescription.Builder().addStroke(stroke).build()
     }
 
-    private fun setTouchable(strip: TriggerOverlay, window: WindowManager.LayoutParams, touchable: Boolean) {
+    private fun setTouchable(
+        strip: TriggerOverlay,
+        window: WindowManager.LayoutParams,
+        touchable: Boolean,
+    ) {
         val flag = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         if (touchable) {
             window.flags = window.flags and flag.inv()

@@ -70,7 +70,13 @@ internal class GestureEngine(
         lastAlongDp = 0f
     }
 
-    fun move(depthDp: Float, alongDp: Float, slotUnderFinger: Int, slotCenterDp: Float, timeMs: Long): List<GestureEvent> {
+    fun move(
+        depthDp: Float,
+        alongDp: Float,
+        slotUnderFinger: Int,
+        slotCenterDp: Float,
+        timeMs: Long,
+    ): List<GestureEvent> {
         lastDepthDp = depthDp
         lastAlongDp = alongDp
         val out = ArrayList<GestureEvent>(2)
@@ -192,7 +198,13 @@ internal class GestureEngine(
         return out
     }
 
-    fun lift(depthDp: Float, alongDp: Float, slotUnderFinger: Int, slotCenterDp: Float, timeMs: Long): List<GestureEvent> {
+    fun lift(
+        depthDp: Float,
+        alongDp: Float,
+        slotUnderFinger: Int,
+        slotCenterDp: Float,
+        timeMs: Long,
+    ): List<GestureEvent> {
         val out = ArrayList<GestureEvent>(3)
         if (depthDp != lastDepthDp || alongDp != lastAlongDp) {
             out.addAll(move(depthDp, alongDp, slotUnderFinger, slotCenterDp, timeMs))

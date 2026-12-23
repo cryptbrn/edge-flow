@@ -5,7 +5,10 @@ import android.view.View
 import id.my.cryptbrn.edgeflow.domain.gesture.GestureEngine
 import id.my.cryptbrn.edgeflow.domain.gesture.GestureEvent
 
-internal class GestureTimer(private val view: View, private val onEvents: (List<GestureEvent>) -> Unit) {
+internal class GestureTimer(
+    private val view: View,
+    private val onEvents: (List<GestureEvent>) -> Unit,
+) {
     private var engine: GestureEngine? = null
     private val check = Runnable {
         val current = engine

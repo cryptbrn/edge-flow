@@ -31,9 +31,9 @@ import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.domain.model.Edge
 import id.my.cryptbrn.edgeflow.domain.model.InstalledApp
 import id.my.cryptbrn.edgeflow.domain.model.TriggerConfig
+import id.my.cryptbrn.edgeflow.ui.backup.BackupSection
 import id.my.cryptbrn.edgeflow.ui.components.SectionIntro
 import id.my.cryptbrn.edgeflow.ui.components.SectionTitle
-import id.my.cryptbrn.edgeflow.ui.backup.BackupSection
 import id.my.cryptbrn.edgeflow.ui.components.SliderRow
 import id.my.cryptbrn.edgeflow.ui.components.actionName
 import id.my.cryptbrn.edgeflow.ui.components.openSettings
@@ -160,8 +160,7 @@ private fun EdgeRow(
             .fillMaxWidth()
             .clickable(role = Role.Button) {
                 onOpen(edge)
-            }
-            .padding(vertical = 10.dp),
+            }.padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EdgeGlyph(edge, active = active && trigger.enabled)
@@ -194,11 +193,19 @@ private fun edgeSummary(trigger: TriggerConfig, apps: List<InstalledApp>): Strin
     }
     val lines = ArrayList<String>()
     if (trigger.segments.size > 1) {
-        lines.add(pluralStringResource(R.plurals.zones_count, trigger.segments.size, trigger.segments.size))
+        lines.add(
+            pluralStringResource(
+                R.plurals.zones_count,
+                trigger.segments.size,
+                trigger.segments.size,
+            ),
+        )
     }
     lines.add(zones.joinToString(SEPARATOR))
     if (trigger.swipeStart.isSet()) {
-        lines.add(stringResource(trigger.edge.alongStart) + ": " + actionName(trigger.swipeStart, apps))
+        lines.add(
+            stringResource(trigger.edge.alongStart) + ": " + actionName(trigger.swipeStart, apps),
+        )
     }
     if (trigger.swipeEnd.isSet()) {
         lines.add(stringResource(trigger.edge.alongEnd) + ": " + actionName(trigger.swipeEnd, apps))

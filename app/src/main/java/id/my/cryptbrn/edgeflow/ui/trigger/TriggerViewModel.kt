@@ -12,12 +12,12 @@ import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SystemStateRepository
 import id.my.cryptbrn.edgeflow.ui.UI_STOP_TIMEOUT_MS
 import id.my.cryptbrn.edgeflow.ui.navigation.Screen
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class TriggerViewModel @Inject constructor(

@@ -30,11 +30,14 @@ import id.my.cryptbrn.edgeflow.ui.components.SectionTitle
 internal fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
     val outcome by viewModel.outcome.collectAsStateWithLifecycle()
     var chosen by remember { mutableStateOf<Uri?>(null) }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FILE_TYPE)) { uri ->
-        if (uri != null) {
-            viewModel.saveTo(uri)
+    val save =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument(FILE_TYPE),
+        ) { uri ->
+            if (uri != null) {
+                viewModel.saveTo(uri)
+            }
         }
-    }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             chosen = uri
@@ -114,4 +117,5 @@ internal fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
 
 private const val FILE_TYPE = "application/json"
 private const val FILE_NAME = "edgeflow.json"
-private val FILE_TYPES = arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")
+private val FILE_TYPES =
+    arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")

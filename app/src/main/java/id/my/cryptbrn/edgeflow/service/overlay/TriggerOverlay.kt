@@ -135,7 +135,9 @@ internal class TriggerOverlay(context: Context) : View(context) {
             onTouchMove(event, current)
             return true
         }
-        if (action == MotionEvent.ACTION_POINTER_UP && event.getPointerId(event.actionIndex) != pointerId) {
+        if (action == MotionEvent.ACTION_POINTER_UP &&
+            event.getPointerId(event.actionIndex) != pointerId
+        ) {
             return true
         }
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
@@ -201,7 +203,7 @@ internal class TriggerOverlay(context: Context) : View(context) {
                 slotUnderFinger = place.slot,
                 slotCenterDp = place.slotCenterDp,
                 timeMs = event.eventTime,
-            )
+            ),
         )
 
         current.hasHoldAction = chosenZoneHasAHoldAction(current.slot)
@@ -210,7 +212,6 @@ internal class TriggerOverlay(context: Context) : View(context) {
     }
 
     private fun onLift(event: MotionEvent, current: GestureEngine) {
-
         val place = placeOf(event.rawX, event.rawY)
         val events = current.lift(
             depthDp = place.depthDp,

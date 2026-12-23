@@ -30,8 +30,7 @@ fun SwitchRow(
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Switch) {
                 onCheckedChange(!checked)
-            }
-            .padding(vertical = 8.dp),
+            }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

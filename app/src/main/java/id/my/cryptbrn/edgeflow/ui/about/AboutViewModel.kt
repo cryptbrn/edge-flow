@@ -16,9 +16,14 @@ import kotlinx.coroutines.flow.stateIn
 class AboutViewModel @Inject constructor(
     private val systemState: SystemStateRepository,
 ) : ViewModel() {
-    val uiState: StateFlow<AboutUiState> = systemState.serviceEnabled.map { enabled ->
-        AboutUiState(serviceEnabled = enabled)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STOP_TIMEOUT_MS), AboutUiState())
+    val uiState: StateFlow<AboutUiState> = systemState.serviceEnabled
+        .map { enabled ->
+            AboutUiState(serviceEnabled = enabled)
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STOP_TIMEOUT_MS),
+            AboutUiState(),
+        )
 
     fun serviceSettingsIntents(): List<Intent> {
         return systemState.serviceSettingsIntents()

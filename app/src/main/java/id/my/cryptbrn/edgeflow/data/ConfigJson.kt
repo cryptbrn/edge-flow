@@ -1,8 +1,8 @@
 package id.my.cryptbrn.edgeflow.data
 
 import id.my.cryptbrn.edgeflow.domain.model.AppConfig
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 object ConfigJson {
     private val json = Json {

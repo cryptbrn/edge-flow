@@ -16,7 +16,8 @@ class TriggerTest {
 
     @Test
     fun aTouchLandsInTheRightZone() {
-        val trigger = TriggerConfig(edge = Edge.Bottom, segments = listOf(Segment(), Segment(), Segment()))
+        val trigger =
+            TriggerConfig(edge = Edge.Bottom, segments = listOf(Segment(), Segment(), Segment()))
         assertEquals(0, trigger.segmentAt(offset = 0f, zoneLength = 300))
         assertEquals(0, trigger.segmentAt(offset = 99f, zoneLength = 300))
         assertEquals(1, trigger.segmentAt(offset = 100f, zoneLength = 300))
@@ -80,9 +81,13 @@ class TriggerTest {
     @Test
     fun aTriggerWithNothingAssignedDoesNothing() {
         assertFalse(TriggerConfig(edge = Edge.Top).hasAction())
-        assertFalse(TriggerConfig(edge = Edge.Top, swipeStart = ActionSpec(Action.None)).hasAction())
+        assertFalse(
+            TriggerConfig(edge = Edge.Top, swipeStart = ActionSpec(Action.None)).hasAction(),
+        )
 
         assertTrue(TriggerConfig(edge = Edge.Top, swipeEnd = recents).hasAction())
-        assertTrue(TriggerConfig(edge = Edge.Top, segments = listOf(Segment(hold = recents))).hasAction())
+        assertTrue(
+            TriggerConfig(edge = Edge.Top, segments = listOf(Segment(hold = recents))).hasAction(),
+        )
     }
 }

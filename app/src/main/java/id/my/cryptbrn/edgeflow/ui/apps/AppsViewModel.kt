@@ -9,12 +9,12 @@ import id.my.cryptbrn.edgeflow.domain.model.matching
 import id.my.cryptbrn.edgeflow.domain.repository.AppRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.ui.UI_STOP_TIMEOUT_MS
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class AppsViewModel @Inject constructor(
@@ -24,7 +24,11 @@ class AppsViewModel @Inject constructor(
 ) : ViewModel() {
     private val query = savedStateHandle.getStateFlow(QUERY_KEY, "")
 
-    val uiState: StateFlow<AppsUiState> = combine(settings.config, apps.apps, query) { config, loaded, text ->
+    val uiState: StateFlow<AppsUiState> = combine(
+        settings.config,
+        apps.apps,
+        query,
+    ) { config, loaded, text ->
         AppsUiState(
             loading = false,
             settings = config.settings,

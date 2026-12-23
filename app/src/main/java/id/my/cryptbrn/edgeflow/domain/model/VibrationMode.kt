@@ -5,9 +5,11 @@ import id.my.cryptbrn.edgeflow.R
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class VibrationMode(@StringRes val label: Int) {
+enum class VibrationMode(
+    @StringRes val label: Int,
+) {
     Off(R.string.vibration_off),
 
-        Haptic(R.string.vibration_haptic),
+    Haptic(R.string.vibration_haptic),
     Strong(R.string.vibration_strong),
 }

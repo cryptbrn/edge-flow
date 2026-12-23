@@ -6,25 +6,15 @@ import kotlinx.serialization.Serializable
 data class TriggerConfig(
     val edge: Edge,
     val enabled: Boolean = true,
-
-        val location: Int = DEFAULT_LOCATION,
-
-        val size: Int = DEFAULT_SIZE,
-
-        val thickness: Int? = null,
-
-        val opacity: Int = DEFAULT_OPACITY,
-
-        val coverBar: Boolean = true,
-
-        val instantPrimary: Boolean = false,
-
-        val instantSecondary: Boolean = false,
-
-        val swipeStart: ActionSpec = ActionSpec(),
-
-        val swipeEnd: ActionSpec = ActionSpec(),
-
+    val location: Int = DEFAULT_LOCATION,
+    val size: Int = DEFAULT_SIZE,
+    val thickness: Int? = null,
+    val opacity: Int = DEFAULT_OPACITY,
+    val coverBar: Boolean = true,
+    val instantPrimary: Boolean = false,
+    val instantSecondary: Boolean = false,
+    val swipeStart: ActionSpec = ActionSpec(),
+    val swipeEnd: ActionSpec = ActionSpec(),
     val segments: List<Segment> = listOf(Segment()),
 ) {
     fun hasAction(): Boolean {

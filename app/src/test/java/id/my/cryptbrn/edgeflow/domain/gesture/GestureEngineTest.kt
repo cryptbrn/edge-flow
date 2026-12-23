@@ -24,10 +24,23 @@ class GestureEngineTest {
         if (instantPrimary) {
             select = GestureEngine.SELECT_INSTANT_DP
         }
-        return GestureEngine(select, holdMs, slop, hasHold, instantPrimary, instantSecondary, snapToZones)
+        return GestureEngine(
+            select,
+            holdMs,
+            slop,
+            hasHold,
+            instantPrimary,
+            instantSecondary,
+            snapToZones,
+        )
     }
 
-    private fun move(engine: GestureEngine, depthDp: Float, alongDp: Float, timeMs: Long): List<GestureEvent> {
+    private fun move(
+        engine: GestureEngine,
+        depthDp: Float,
+        alongDp: Float,
+        timeMs: Long,
+    ): List<GestureEvent> {
         depth = depthDp
         along = alongDp
         return engine.move(depthDp, alongDp, slot, slotCenter, timeMs)
@@ -42,7 +55,10 @@ class GestureEngineTest {
         move(engine, 30f, 0f, 1010)
         assertEquals(GestureEngine.Phase.Pending, engine.phase)
         val events = move(engine, 45f, 0f, 1020)
-        assertEquals(listOf(GestureEvent.Selected(slot), GestureEvent.Progress(45f, slotCenter)), events)
+        assertEquals(
+            listOf(GestureEvent.Selected(slot), GestureEvent.Progress(45f, slotCenter)),
+            events,
+        )
         return events
     }
 
@@ -103,12 +119,18 @@ class GestureEngineTest {
         val engine = engine()
         engine.down(1000)
         move(engine, 5f, 30f, 1010)
-        assertEquals(listOf(GestureEvent.AlongSwipe(towardsEnd = true)), move(engine, 5f, 45f, 1020))
+        assertEquals(
+            listOf(GestureEvent.AlongSwipe(towardsEnd = true)),
+            move(engine, 5f, 45f, 1020),
+        )
         assertEquals(GestureEngine.Phase.Done, engine.phase)
         assertEquals(emptyList<GestureEvent>(), lift(engine, 1100))
 
         engine.down(2000)
-        assertEquals(listOf(GestureEvent.AlongSwipe(towardsEnd = false)), move(engine, 5f, -45f, 2010))
+        assertEquals(
+            listOf(GestureEvent.AlongSwipe(towardsEnd = false)),
+            move(engine, 5f, -45f, 2010),
+        )
     }
 
     @Test
@@ -141,7 +163,10 @@ class GestureEngineTest {
         assertEquals(listOf(GestureEvent.Progress(5f, slotCenter)), move(engine, 5f, 0f, 1200))
         assertEquals(1200L + GestureEngine.BACK_CANCEL_MS + 1, engine.checkAt())
         assertEquals(emptyList<GestureEvent>(), engine.check(1200L + GestureEngine.BACK_CANCEL_MS))
-        assertEquals(listOf(GestureEvent.Deselected), engine.check(1201L + GestureEngine.BACK_CANCEL_MS))
+        assertEquals(
+            listOf(GestureEvent.Deselected),
+            engine.check(1201L + GestureEngine.BACK_CANCEL_MS),
+        )
         assertEquals(-1, engine.slot)
         assertEquals(GestureEngine.NO_TIME, engine.checkAt())
         assertEquals(listOf(GestureEvent.Cancelled), lift(engine, 2000))
@@ -166,7 +191,10 @@ class GestureEngineTest {
         move(engine, 110f, 0f, 1100)
         move(engine, 111f, 0f, 1260)
         assertTrue(engine.held)
-        assertEquals(listOf(GestureEvent.Progress(10f, slotCenter), GestureEvent.Unheld), move(engine, 10f, 0f, 1300))
+        assertEquals(
+            listOf(GestureEvent.Progress(10f, slotCenter), GestureEvent.Unheld),
+            move(engine, 10f, 0f, 1300),
+        )
         assertFalse(engine.held)
         assertEquals(listOf(GestureEvent.Release(slot, held = false)), lift(engine, 1330))
     }
@@ -236,7 +264,11 @@ class GestureEngineTest {
         selected(engine)
         move(engine, 110f, 0f, 1100)
         assertEquals(
-            listOf(GestureEvent.Progress(111f, slotCenter), GestureEvent.Held, GestureEvent.SecondaryNow),
+            listOf(
+                GestureEvent.Progress(111f, slotCenter),
+                GestureEvent.Held,
+                GestureEvent.SecondaryNow,
+            ),
             move(engine, 111f, 0f, 1260),
         )
         assertEquals(GestureEngine.Phase.Done, engine.phase)
@@ -267,7 +299,10 @@ class GestureEngineTest {
         )
 
         assertEquals(listOf(GestureEvent.Progress(45f, 70f)), engine.move(45f, 70f, 3, 80f, 1200))
-        assertEquals(listOf(GestureEvent.Release(2, held = false)), engine.lift(45f, 70f, 3, 80f, 1300))
+        assertEquals(
+            listOf(GestureEvent.Release(2, held = false)),
+            engine.lift(45f, 70f, 3, 80f, 1300),
+        )
     }
 
     @Test

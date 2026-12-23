@@ -12,12 +12,12 @@ import id.my.cryptbrn.edgeflow.domain.repository.AppRepository
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.ui.UI_STOP_TIMEOUT_MS
 import id.my.cryptbrn.edgeflow.ui.navigation.Screen
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class AppPickerViewModel @Inject constructor(
@@ -35,7 +35,11 @@ class AppPickerViewModel @Inject constructor(
             query = text,
             apps = loaded.orEmpty().matching(text),
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STOP_TIMEOUT_MS), AppPickerUiState())
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(UI_STOP_TIMEOUT_MS),
+        AppPickerUiState(),
+    )
 
     fun onQueryChange(text: String) {
         savedStateHandle[QUERY_KEY] = text
@@ -43,7 +47,12 @@ class AppPickerViewModel @Inject constructor(
 
     fun choose(packageName: String) {
         viewModelScope.launch {
-            settings.setAction(place.edge, place.zone, place.slot, ActionSpec(Action.OpenApp, packageName))
+            settings.setAction(
+                place.edge,
+                place.zone,
+                place.slot,
+                ActionSpec(Action.OpenApp, packageName),
+            )
         }
     }
 

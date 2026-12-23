@@ -5,6 +5,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.domain.gesture.GestureEvent
 import id.my.cryptbrn.edgeflow.domain.gesture.ScreenInfo
 import id.my.cryptbrn.edgeflow.domain.gesture.Zones
@@ -20,7 +21,6 @@ import id.my.cryptbrn.edgeflow.domain.rules.isPaused
 import id.my.cryptbrn.edgeflow.ui.feedback.ActionIcons
 import id.my.cryptbrn.edgeflow.ui.feedback.FeedbackView
 import id.my.cryptbrn.edgeflow.ui.feedback.GestureDriver
-import id.my.cryptbrn.edgeflow.LOG_TAG
 
 internal class OverlayController(
     private val host: OverlayHost,
@@ -46,9 +46,10 @@ internal class OverlayController(
             handTouchToApp(x, y, heldMs)
         },
     )
-    private val probe = ScreenProbe(host.serviceContext, windows, { systemState.isGestureNavigation() }) {
-        refreshLater()
-    }
+    private val probe =
+        ScreenProbe(host.serviceContext, windows, { systemState.isGestureNavigation() }) {
+            refreshLater()
+        }
     private val replay = TapReplay(host, windows) { trigger ->
         triggerParams[trigger.config.edge]
     }

@@ -10,5 +10,8 @@ internal interface OverlayHost {
 
     fun runAction(spec: ActionSpec)
 
-    fun replayGesture(gesture: GestureDescription, callback: AccessibilityService.GestureResultCallback): Boolean
+    fun replayGesture(
+        gesture: GestureDescription,
+        callback: AccessibilityService.GestureResultCallback,
+    ): Boolean
 }

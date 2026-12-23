@@ -9,8 +9,8 @@ import id.my.cryptbrn.edgeflow.domain.model.Action
 import id.my.cryptbrn.edgeflow.domain.model.ActionSpec
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
 import id.my.cryptbrn.edgeflow.ui.navigation.Screen
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ActionPickerViewModel @Inject constructor(

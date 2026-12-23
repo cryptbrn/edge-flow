@@ -14,15 +14,16 @@ import id.my.cryptbrn.edgeflow.domain.model.VibrationMode
 
 internal class GestureTone(context: Context) {
     private val appContext: Context = context.applicationContext
-    private val soundPool = SoundPool.Builder()
+    private val soundPool = SoundPool
+        .Builder()
         .setMaxStreams(2)
         .setAudioAttributes(
-            AudioAttributes.Builder()
+            AudioAttributes
+                .Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build(),
-        )
-        .build()
+        ).build()
     private val vibrator = appContext.getSystemService(Vibrator::class.java)
     private var popSound = 0
     private var sound = true
@@ -66,7 +67,9 @@ internal class GestureTone(context: Context) {
         }
         val device = vibrator
         if (device != null && device.hasVibrator()) {
-            device.vibrate(VibrationEffect.createOneShot(strongMs, VibrationEffect.DEFAULT_AMPLITUDE))
+            device.vibrate(
+                VibrationEffect.createOneShot(strongMs, VibrationEffect.DEFAULT_AMPLITUDE),
+            )
         }
     }
 }

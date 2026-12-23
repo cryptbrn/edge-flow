@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
 @Singleton
-class SettingsRepositoryImpl @Inject constructor(private val store: DataStore<AppConfig>) : SettingsRepository {
+class SettingsRepositoryImpl @Inject constructor(
+    private val store: DataStore<AppConfig>,
+) : SettingsRepository {
     override val config: Flow<AppConfig> = store.data
 
     override suspend fun updateTrigger(edge: Edge, change: (TriggerConfig) -> TriggerConfig) {
@@ -27,7 +29,10 @@ class SettingsRepositoryImpl @Inject constructor(private val store: DataStore<Ap
 
     override suspend fun setAction(edge: Edge, zone: Int, slot: Slot, spec: ActionSpec) {
         store.updateData { current ->
-            current.copy(triggers = current.triggers + (edge to current.trigger(edge).withAction(zone, slot, spec)))
+            current.copy(
+                triggers =
+                    current.triggers + (edge to current.trigger(edge).withAction(zone, slot, spec)),
+            )
         }
     }
 

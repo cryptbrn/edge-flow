@@ -18,10 +18,10 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-
     @Provides
     @Singleton
     @ApplicationScope
@@ -31,7 +31,9 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideConfigStore(@ApplicationContext context: Context): DataStore<AppConfig> {
+    fun provideConfigStore(
+        @ApplicationContext context: Context,
+    ): DataStore<AppConfig> {
         return DataStoreFactory.create(
             serializer = ConfigSerializer,
             corruptionHandler = ReplaceFileCorruptionHandler {
@@ -46,7 +48,9 @@ object AppModule {
     @Provides
     @Singleton
     @GestureServiceComponent
-    fun provideGestureServiceComponent(@ApplicationContext context: Context): ComponentName {
+    fun provideGestureServiceComponent(
+        @ApplicationContext context: Context,
+    ): ComponentName {
         return ComponentName(context, GestureService::class.java)
     }
 }

@@ -5,7 +5,9 @@ import id.my.cryptbrn.edgeflow.R
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class AnimationStyle(@StringRes val label: Int) {
+enum class AnimationStyle(
+    @StringRes val label: Int,
+) {
     Fluid(R.string.animation_fluid),
     Teardrop(R.string.animation_teardrop),
     Bubble(R.string.animation_bubble),

@@ -2,9 +2,9 @@ package id.my.cryptbrn.edgeflow.domain.rules
 
 import id.my.cryptbrn.edgeflow.domain.model.AppRuleMode
 import id.my.cryptbrn.edgeflow.domain.model.AppSettings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -61,7 +61,11 @@ class PauseRulesTest {
     fun permissionDialogsAndInstallersAlwaysPause() {
         val situation = Situation(foregroundPackage = "com.android.permissioncontroller")
         assertTrue(isPaused(AppSettings(), situation))
-        val allowed = AppSettings(appRuleMode = AppRuleMode.OnlyInList, listedApps = setOf("com.android.permissioncontroller"))
+        val allowed =
+            AppSettings(
+                appRuleMode = AppRuleMode.OnlyInList,
+                listedApps = setOf("com.android.permissioncontroller"),
+            )
         assertTrue(isPaused(allowed, situation))
     }
 
@@ -76,7 +80,17 @@ class PauseRulesTest {
     @Test
     fun thisAppCountsAsTheAppInFront() {
         assertEquals(me, foregroundPackageOf(me))
-        assertFalse(isPaused(AppSettings(appRuleMode = AppRuleMode.OnlyInList, listedApps = setOf(me)), Situation(foregroundPackage = me)))
-        assertTrue(isPaused(AppSettings(appRuleMode = AppRuleMode.PauseInList, listedApps = setOf(me)), Situation(foregroundPackage = me)))
+        assertFalse(
+            isPaused(
+                AppSettings(appRuleMode = AppRuleMode.OnlyInList, listedApps = setOf(me)),
+                Situation(foregroundPackage = me),
+            ),
+        )
+        assertTrue(
+            isPaused(
+                AppSettings(appRuleMode = AppRuleMode.PauseInList, listedApps = setOf(me)),
+                Situation(foregroundPackage = me),
+            ),
+        )
     }
 }

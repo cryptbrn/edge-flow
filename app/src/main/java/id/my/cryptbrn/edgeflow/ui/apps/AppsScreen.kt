@@ -135,7 +135,9 @@ fun AppsScreen(viewModel: AppsViewModel = hiltViewModel()) {
                     ticked = app.packageName in settings.listedApps,
                     onTicked = { on ->
                         viewModel.onSettingsChange { current ->
-                            current.copy(listedApps = current.listedApps.withApp(app.packageName, on))
+                            current.copy(
+                                listedApps = current.listedApps.withApp(app.packageName, on),
+                            )
                         }
                     },
                 )
@@ -164,8 +166,7 @@ private fun RuleModeList(selected: AppRuleMode, onSelect: (AppRuleMode) -> Unit)
                         onClick = {
                             onSelect(mode)
                         },
-                    )
-                    .padding(vertical = 6.dp),
+                    ).padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = selected == mode, onClick = null)

@@ -27,7 +27,12 @@ import id.my.cryptbrn.edgeflow.ui.feedback.GestureDriver
 import id.my.cryptbrn.edgeflow.ui.feedback.GestureTimer
 
 @Composable
-internal fun TryBox(settings: AppSettings, trigger: TriggerConfig, icons: ActionIcons, modifier: Modifier) {
+internal fun TryBox(
+    settings: AppSettings,
+    trigger: TriggerConfig,
+    icons: ActionIcons,
+    modifier: Modifier,
+) {
     AndroidView(
         modifier = modifier
             .fillMaxWidth()

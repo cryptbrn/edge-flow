@@ -98,7 +98,12 @@ object Zones {
     }
 }
 
-internal fun clearEdges(cutout: Edges, gestures: Edges, mandatory: Edges, barOnSides: Boolean): Edges {
+internal fun clearEdges(
+    cutout: Edges,
+    gestures: Edges,
+    mandatory: Edges,
+    barOnSides: Boolean,
+): Edges {
     var left = cutout.left
     var right = cutout.right
     if (barOnSides) {

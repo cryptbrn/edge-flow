@@ -8,7 +8,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class BackupFiles @Inject constructor(@ApplicationContext private val context: Context) {
+class BackupFiles @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
     fun write(uri: Uri, document: String): Boolean {
         try {
             val stream = context.contentResolver.openOutputStream(uri, "wt")

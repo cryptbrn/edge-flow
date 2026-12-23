@@ -5,11 +5,14 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import id.my.cryptbrn.edgeflow.LOG_TAG
 import id.my.cryptbrn.edgeflow.data.AppIcons
 import id.my.cryptbrn.edgeflow.di.ApplicationScope
 import id.my.cryptbrn.edgeflow.domain.model.InstalledApp
 import id.my.cryptbrn.edgeflow.domain.repository.AppRepository
-import id.my.cryptbrn.edgeflow.LOG_TAG
+import java.text.Collator
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,9 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
-import java.text.Collator
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class AppRepositoryImpl @Inject constructor(
@@ -34,8 +34,7 @@ class AppRepositoryImpl @Inject constructor(
             Log.w(LOG_TAG, "Could not list the apps", e)
             emit(emptyList())
         }
-    }
-        .flowOn(Dispatchers.IO)
+    }.flowOn(Dispatchers.IO)
         .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     override fun iconOf(packageName: String): Bitmap? {
@@ -60,7 +59,8 @@ class AppRepositoryImpl @Inject constructor(
             if (label.isBlank()) {
                 label = pkg
             }
-            byPackage[pkg] = InstalledApp(packageName = pkg, label = label, icon = icons.bitmapOf(pkg))
+            byPackage[pkg] =
+                InstalledApp(packageName = pkg, label = label, icon = icons.bitmapOf(pkg))
         }
         val collator = Collator.getInstance()
         val byLabel = Comparator<InstalledApp> { first, second ->

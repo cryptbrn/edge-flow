@@ -303,7 +303,13 @@ private fun ZoneChips(count: Int, selected: Int, onPick: (Int) -> Unit) {
 }
 
 @Composable
-private fun SlotRow(title: Int, hint: Int, spec: ActionSpec, apps: List<InstalledApp>, onClick: () -> Unit) {
+private fun SlotRow(
+    title: Int,
+    hint: Int,
+    spec: ActionSpec,
+    apps: List<InstalledApp>,
+    onClick: () -> Unit,
+) {
     var summary = stringResource(hint)
     if (spec.isSet()) {
         summary = actionName(spec, apps)

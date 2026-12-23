@@ -7,10 +7,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.cryptbrn.edgeflow.R
 import id.my.cryptbrn.edgeflow.data.BackupFiles
 import id.my.cryptbrn.edgeflow.domain.repository.SettingsRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class BackupViewModel @Inject constructor(
